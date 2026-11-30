@@ -1,0 +1,5 @@
+Descargar desde https://github.com/Chlumsky/msdf-atlas-gen
+en la parte de releases la versión 65 y sacar el ejecutable .exe y luego ejecutar la siguiente instrucción:
+
+
+.\msdf-atlas-gen.exe -font unispace.ttf -charset charset.txt -imageout unispace.png -json unispace.json -format png -size 32 -pxrange 4 -type msdf

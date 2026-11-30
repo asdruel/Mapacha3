@@ -1,0 +1,11 @@
+Model Information:
+* title:	133 Eevee
+* source:	https://sketchfab.com/3d-models/133-eevee-6b379c7d5e1d445fbdcfba0ef50594eb
+* author:	A-Z inc. (https://sketchfab.com/AnimeLover200)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "133 Eevee" (https://sketchfab.com/3d-models/133-eevee-6b379c7d5e1d445fbdcfba0ef50594eb) by A-Z inc. (https://sketchfab.com/AnimeLover200) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

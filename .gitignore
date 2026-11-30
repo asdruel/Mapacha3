@@ -1,0 +1,11 @@
+
+# Build
+*.exe
+*.o
+*.obj
+bin/
+build/
+
+# OS
+Thumbs.db
+.DS_Store
