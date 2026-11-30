@@ -19,7 +19,6 @@ set_target_properties(motor PROPERTIES OUTPUT_NAME main)
 # Equivale a -Iinclude
 target_include_directories(motor PRIVATE ${CMAKE_SOURCE_DIR}/include)
 
-# Equivale a -lglfw3 y -lopenal
+# Equivale a -lglfw3
 find_package(glfw3 REQUIRED)
-find_package(OpenAL REQUIRED)
-target_link_libraries(motor PRIVATE glfw OpenAL::OpenAL)
+target_link_libraries(motor PRIVATE glfw)
