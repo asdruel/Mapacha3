@@ -3,6 +3,7 @@
 #include <array>
 #include "Id.h"
 #include "Shader_openGL.h"
+#include <Matematica.h>
 
 class Gestor;   // declaración adelantada: el include real va en Material.cpp
 
@@ -27,7 +28,7 @@ class Datos_material
     // Texturas (solo ids: el Gestor es el dueño)
     void agregar_textura_color(Textura textura);
 
-    void colorear(float r, float g, float b, float a);
+    void colorear(const Mate::Color& c);
 
     void agregar_textura_emisiva(Textura textura);
 
@@ -45,7 +46,7 @@ class Datos_material
     bool      es_doble_cara() const;
     bool      es_transparente() const;   // true si el modo es MEZCLA
 
-    const std::array<float, 4>& obtener_color() const { return color; }
+    const Mate::Color& obtener_color() const { return color; }
     const std::array<float, 3>& obtener_emisivo() const { return color_emisivo; }
     Textura obtener_textura_color() const { return textura_color; }
     Textura obtener_textura_emisiva() const { return textura_emisiva; }
@@ -57,7 +58,7 @@ class Datos_material
 
     float rango_msdf = 0.0f;   // 0 = no es un atlas MSDF
 
-    std::array<float, 4> color = {1.0f, 1.0f, 1.0f, 1.0f};
+    Mate::Color color;
 
     Textura textura_color;   // 0 = blanca por defecto
 

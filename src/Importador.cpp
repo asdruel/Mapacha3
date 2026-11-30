@@ -5,6 +5,7 @@
 #include <Gestor.h>
 #include <Datos_material.h>
 #include <Matematica.h>
+#include <Id.h>
 // CAMBIO: ya no se incluye <Parte.h>
 
 // El #define CGLTF_IMPLEMENTATION vive en otro .cpp; aquí solo se usa la interfaz.
@@ -406,13 +407,19 @@ namespace
         Datos_material material;
         const std::string donde = "material[" + a_texto(i) + "] " + nombre_de(m.name);
 
-        float color[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+        //float color[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+        Mate::Color color;
         const cgltf_texture_view* vista_color = nullptr;
 
         if (m.has_pbr_metallic_roughness)
         {
           const auto& pbr = m.pbr_metallic_roughness;
-          for (int k = 0; k < 4; k++) color[k] = pbr.base_color_factor[k];
+
+          //for (int k = 0; k < 4; k++) color[k] = pbr.base_color_factor[k];
+          
+          color = { pbr.base_color_factor[0], pbr.base_color_factor[1],
+          pbr.base_color_factor[2], pbr.base_color_factor[3] };
+
           vista_color = &pbr.base_color_texture;
 
           if (pbr.metallic_roughness_texture.texture)
@@ -421,7 +428,12 @@ namespace
         else if (m.has_pbr_specular_glossiness)
         {
           const auto& sg = m.pbr_specular_glossiness;
-          for (int k = 0; k < 4; k++) color[k] = sg.diffuse_factor[k];
+
+          //for (int k = 0; k < 4; k++) color[k] = sg.diffuse_factor[k];
+
+          color = { sg.diffuse_factor[0], sg.diffuse_factor[1],
+          sg.diffuse_factor[2], sg.diffuse_factor[3] };
+
           vista_color = &sg.diffuse_texture;
           avisos.agregar("Material specular-glossiness (se usa solo el color difuso)", donde);
         }
@@ -430,7 +442,7 @@ namespace
           avisos.agregar("Material sin modelo PBR (se usa color blanco)", donde);
         }
 
-        material.colorear(color[0], color[1], color[2], color[3]);
+        material.colorear(color);
 
         if (vista_color && vista_color->texture)
         {
@@ -917,9 +929,9 @@ namespace
 
       // El nodo nace con su transformación (el padre ya existe: id menor que el hijo)
       const Modelo este = escena.crear_nodo(padre);
-      escena.nodos.posicionar(este.valor, pos.x, pos.y, pos.z);
-      escena.nodos.orientar(este.valor, rot);
-      escena.nodos.escalar(este.valor, esc.x, esc.y, esc.z);
+      escena.posicionar(este, pos);
+      escena.orientar(este, rot);
+      escena.escalar(este, esc);
       n_modelos++;
 
       const cgltf_mesh* malla = nodo->mesh;
@@ -938,7 +950,7 @@ namespace
         if (id_malla.valido())
         {
           const InfoMaterial* info = info_de(prim);
-          escena.mallas.agregar(este.valor, id_malla, info ? info->id : Material{});
+          escena.agregar_malla(este, id_malla, info ? info->id : Material{});
           n_partes++;
         }
       }
@@ -957,7 +969,7 @@ namespace
 
           const InfoMaterial* info = info_de(prim);
           const Modelo hijo = escena.crear_nodo(este);
-          escena.mallas.agregar(hijo.valor, id_malla, info ? info->id : Material{});
+          escena.agregar_malla(hijo, id_malla, info ? info->id : Material{});
           n_modelos++;
           n_partes++;
         }

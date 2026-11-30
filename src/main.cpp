@@ -97,12 +97,12 @@ int main()
     Malla id_elipse_flat   = Forma::crear_elipse_flat(3.0f, 1.0f, 1.0f, 32, 16, gestor);
 
     Modelo elipse_smooth = escena.crear_modelo(id_elipse_smooth);
-    escena.nodos.posicionar(elipse_smooth.valor, -5.0f, 0.0f, -5.0f);
-    escena.tinturar(elipse_smooth, 1.0f, 0.0f, 0.0f, 1.0f);
+    escena.posicionar(elipse_smooth, {-5.0f, 0.0f, -5.0f});
+    escena.tinturar(elipse_smooth, {1.0f, 0.0f, 0.0f, 1.0f});
 
     Modelo elipse_flat = escena.crear_modelo(id_elipse_flat);
-    escena.nodos.posicionar(elipse_flat.valor, 5.0f, 0.0f, -5.0f);
-    escena.tinturar(elipse_flat, 0.0f, 1.0f, 0.0f, 1.0f);
+    escena.posicionar(elipse_flat, {5.0f, 0.0f, -5.0f});
+    escena.tinturar(elipse_flat, {0.0f, 1.0f, 0.0f, 1.0f});
 
     // --- Elipse con textura de madera ---
     Textura madera = gestor.crear_textura("texturas/madera.png");
@@ -111,7 +111,7 @@ int main()
     Material material_madera = gestor.crear_material(datos_madera);
 
     Modelo elipse_textura = escena.crear_modelo(id_elipse_flat, Modelo{}, material_madera);
-    escena.nodos.posicionar(elipse_textura.valor, 0.0f, 0.0f, -10.0f);
+    escena.posicionar(elipse_textura, {0.0f, 0.0f, -10.0f});
 
     // --- Jerarquía: nucleo -> torso -> brazos ---
     Modelo nucleo = escena.crear_nodo();
@@ -119,16 +119,17 @@ int main()
     Modelo brazo  = escena.crear_modelo(id_elipse_flat, torso);
     Modelo brazo2 = escena.crear_modelo(id_elipse_flat, torso);
 
-    escena.tinturar(brazo, 0, 0, 1, 1);
-    escena.tinturar(brazo2, 0, 0, 1, 1);
+    escena.tinturar(brazo, {0, 0, 1, 1});
+    escena.tinturar(brazo2, {0, 0, 1, 1});
 
-    escena.nodos.posicionar(torso.valor, -20, 0, -30);
-    escena.nodos.posicionar(brazo.valor, 8, 0, 0);
-    escena.nodos.posicionar(brazo2.valor, -8, 0, 0);
+    escena.posicionar(torso, {-20, 0, -30});
+    escena.posicionar(brazo, {8, 0, 0});
+    escena.posicionar(brazo2, {-8, 0, 0});
 
     // --- Cuervo ---
     Modelo cuervo = Importador::cargar_gltf("modelos/crow/scene.gltf", gestor, escena);
-    escena.nodos.escalar(cuervo.valor, 0.2f, 0.2f, 0.2f);
+    escena.escalar(cuervo, {0.2f, 0.2f, 0.2f});
+    escena.posicionar(cuervo, {-20, 0, 0});
 
     // --- 400 esferas ---
     const int lado2 = 20;
@@ -139,14 +140,14 @@ int main()
       for (int j = 0; j < lado2; j++)
       {
         Modelo m = escena.crear_modelo(malla_prueba);
-        escena.nodos.posicionar(m.valor, i * 2.0f, 5.0f, -20.0f - j * 2.0f);
-        escena.tinturar(m, i / (float)lado2, j / (float)lado2, 0.5f, 1.0f);
+        escena.posicionar(m, {i * 2.0f, 5.0f, -20.0f - j * 2.0f});
+        escena.tinturar(m, {i / (float)lado2, j / (float)lado2, 0.5f, 1.0f});
       }
     }
 
     // --- Link y sus 100 copias ---
     Modelo link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
-    escena.nodos.escalar(link.valor, 0.2f, 0.2f, 0.2f);
+    escena.escalar(link, {0.2f, 0.2f, 0.2f});
 
     const int lado = 10;
     for (int i = 0; i < lado; i++)
@@ -154,7 +155,7 @@ int main()
       for (int j = 0; j < lado; j++)
       {
         Modelo copia = (i == 0 && j == 0) ? link : escena.clonar(link);
-        escena.nodos.posicionar(copia.valor, i * 6.0f, 0.0f, -20.0f - j * 6.0f);
+        escena.posicionar(copia, {i * 6.0f, 0.0f, -20.0f - j * 6.0f});
       }
     }
 
@@ -162,10 +163,10 @@ int main()
     Fuente fuente("fuentes/unispace.json", "fuentes/unispace.png", gestor);
 
     // Texto 3D en el mundo
-    Malla malla_hola = fuente.crear_malla_texto("Hola mundo", 1.0f, gestor);
+    Malla malla_hola = fuente.crear_malla_texto("Hola mundo Ásdruel Ñoñö", 1.0f, gestor);
     Modelo texto = escena.crear_texto(malla_hola, fuente.obtener_material());
-    escena.nodos.posicionar(texto.valor, -3.0f, 2.0f, 0.0f);
-    escena.tinturar(texto, 1.0f, 1.0f, 0.0f, 1.0f);
+    escena.posicionar(texto, {-3.0f, 2.0f, 0.0f});
+    escena.tinturar(texto, {1.0f, 1.0f, 0.0f, 1.0f});
 
     // Texto HUD fijo
     Malla malla_hud = fuente.crear_malla_texto("Hola HUD", 24.0f, gestor);
@@ -205,7 +206,7 @@ int main()
 
         newTitle = "Mi mundo virtual: " + std::to_string(fps) + " FPS  ------  " +
                    std::to_string(ms) + " ms  ------  " +
-                   std::to_string(escena.mallas.nodo.size()) + " items";
+                   std::to_string(escena.mallas().cantidad()) + " items";
         glfwSetWindowTitle(ventana, newTitle.c_str());
 
         // Texto HUD de FPS: solo se actualiza si el texto cambió
@@ -233,17 +234,17 @@ int main()
       // Anclaje del HUD: se reposiciona solo al cambiar el tamaño de la ventana
       if (tamano_cambio)
       {
-        escena.nodos.posicionar(texto_fps.valor, 10.0f, pantalla_y - 30.0f, 0.0f);
-        escena.nodos.posicionar(texto_hud.valor, 10.0f, pantalla_y - 70.0f, 0.0f);
+        escena.posicionar(texto_fps, {10.0f, pantalla_y - 30.0f, 0.0f});
+        escena.posicionar(texto_hud, {10.0f, pantalla_y - 70.0f, 0.0f});
         tamano_cambio = false;
       }
 
       auto vp = Mate::x_m_m(camara.obtener_proyeccion(aspecto), camara.obtener_vista());
 
       // Animaciones
-      escena.nodos.rotar(elipse_flat.valor, {1.0f, 1.0f, 0.0f}, dt * 0.5f);
-      escena.nodos.rotar(nucleo.valor, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
-      escena.nodos.rotar(torso.valor, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
+      escena.rotar(elipse_flat, {1.0f, 1.0f, 0.0f}, dt * 0.5f);
+      escena.rotar(nucleo, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
+      escena.rotar(torso, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
 
       // Pasada de matrices y dibujo
       escena.actualizar_matrices();

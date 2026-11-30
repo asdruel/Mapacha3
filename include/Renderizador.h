@@ -28,7 +28,7 @@ class Renderizador
                         const Tabla_dibujo& tabla,
                         const std::array<std::array<float, 4>, 4>& matriz) const;
 
-    void aplicar_material(const Datos_material& material, const std::array<float, 4>& tinte,
+    void aplicar_material(const Datos_material& material, const Mate::Color& tinte,
                           const Shader_openGL& shader, const Gestor& gestor) const;
 
     std::vector<std::uint32_t> m_transparentes;   // entradas de la tabla 'mallas'

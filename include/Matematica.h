@@ -35,6 +35,14 @@ namespace Mate
     float w = 1.0f;   // identidad: no gira
   };
 
+  struct Color
+  {
+    float r = 1.0f;
+    float g = 1.0f;
+    float b = 1.0f;
+    float a = 1.0f; 
+  };
+
   std::array<std::array<float, 4>, 4> obtener_m_escala(float s);
 
   std::array<std::array<float, 4>, 4> obtener_m_escala(float sx, float sy, float sz);

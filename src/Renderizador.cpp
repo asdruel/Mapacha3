@@ -24,12 +24,12 @@ void Renderizador::dibujar(const Escena& escena, const Gestor& gestor,
   shader.activar();
   m_transparentes.clear();
 
-  const Tabla_dibujo& t = escena.mallas;
-  for (std::uint32_t k = 0; k < t.nodo.size(); k++)
+  const Tabla_dibujo& t = escena.mallas();
+  for (std::uint32_t k = 0; k < t.cantidad(); k++)
   {
-    if (!escena.nodos.visible[t.nodo[k]]) continue;
+    if (!escena.visible(Modelo{t.nodo(k)})) continue;
 
-    if (gestor.obtener_material(t.material[k]).es_transparente())
+    if (gestor.obtener_material(t.material(k)).es_transparente())
       m_transparentes.push_back(k);
     else
       dibujar_modelo(escena, gestor, shader, vp, t, k);
@@ -40,7 +40,7 @@ void Renderizador::dibujar(const Escena& escena, const Gestor& gestor,
   {
     auto profundidad = [&](std::uint32_t k)
     {
-      const auto& m = escena.nodos.matriz[t.nodo[k]];
+      const auto& m = escena.matriz(Modelo{t.nodo(k)});
       return vp[3][0] * m[0][3] + vp[3][1] * m[1][3] + vp[3][2] * m[2][3] + vp[3][3];
     };
 
@@ -62,11 +62,11 @@ void Renderizador::dibujar(const Escena& escena, const Gestor& gestor,
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   shader_texto.activar();
-  dibujar_textos(escena, gestor, shader_texto, escena.textos, vp);
+  dibujar_textos(escena, gestor, shader_texto, escena.textos(), vp);
 
   glDisable(GL_DEPTH_TEST);
   const auto ortho = Mate::obtener_m_ortografica(0.0f, ancho, 0.0f, alto, -1.0f, 1.0f);
-  dibujar_textos(escena, gestor, shader_texto, escena.textos_hud, ortho);
+  dibujar_textos(escena, gestor, shader_texto, escena.textos_hud(), ortho);
   glEnable(GL_DEPTH_TEST);
 
   glDisable(GL_BLEND);
@@ -76,39 +76,39 @@ void Renderizador::dibujar_modelo(const Escena& escena, const Gestor& gestor, co
                                   const std::array<std::array<float, 4>, 4>& vp,
                                   const Tabla_dibujo& tabla, std::uint32_t k) const
 {
-  const auto& mundo = escena.nodos.matriz[tabla.nodo[k]];
+  const auto& mundo = escena.matriz(Modelo{tabla.nodo(k)});
 
   shader.enviar_m4("u_mvp", Mate::x_m_m(vp, mundo));
   shader.enviar_m3("u_normal", Mate::obtener_m_normal(mundo));
 
-  aplicar_material(gestor.obtener_material(tabla.material[k]), tabla.tinte[k], shader, gestor);
-  gestor.obtener_malla(tabla.malla[k]).dibujar();
+  aplicar_material(gestor.obtener_material(tabla.material(k)), tabla.tinte(k), shader, gestor);
+  gestor.obtener_malla(tabla.malla(k)).dibujar();
 }
 
 void Renderizador::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
                                   const Tabla_dibujo& tabla,
                                   const std::array<std::array<float, 4>, 4>& matriz) const
 {
-  for (std::uint32_t k = 0; k < tabla.nodo.size(); k++)
+  for (std::uint32_t k = 0; k < tabla.cantidad(); k++)
   {
-    const std::uint32_t nodo = tabla.nodo[k];
-    if (!escena.nodos.visible[nodo]) continue;
+    const std::uint32_t nodo = tabla.nodo(k);
+    if (!escena.visible(Modelo{nodo})) continue;
 
-    const Datos_material& m = gestor.obtener_material(tabla.material[k]);
+    const Datos_material& m = gestor.obtener_material(tabla.material(k));
     const auto& c = m.obtener_color();
-    const auto& t = tabla.tinte[k];
+    const auto& t = tabla.tinte(k);
 
     gestor.obtener_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
     shader_texto.enviar_int("u_atlas", Datos_material::RANURA_COLOR);
-    shader_texto.enviar_v4("u_color", { c[0] * t[0], c[1] * t[1], c[2] * t[2], c[3] * t[3] });
+    shader_texto.enviar_v4("u_color", { c.r * t.r, c.g * t.g, c.b * t.b, c.a * t.a });
     shader_texto.enviar_float("u_rango_px", m.obtener_rango_msdf());
-    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.nodos.matriz[nodo]));
+    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.matriz(Modelo{nodo})));
 
-    gestor.obtener_malla(tabla.malla[k]).dibujar();
+    gestor.obtener_malla(tabla.malla(k)).dibujar();
   }
 }
 
-void Renderizador::aplicar_material(const Datos_material& m, const std::array<float, 4>& tinte,
+void Renderizador::aplicar_material(const Datos_material& m, const Mate::Color& tinte,
                                     const Shader_openGL& shader, const Gestor& gestor) const
 {
   const auto& c = m.obtener_color();
@@ -116,7 +116,7 @@ void Renderizador::aplicar_material(const Datos_material& m, const std::array<fl
   // Textura de color
   gestor.obtener_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
   shader.enviar_int("u_textura", Datos_material::RANURA_COLOR);
-  shader.enviar_v4("u_color", { c[0] * tinte[0], c[1] * tinte[1], c[2] * tinte[2], c[3] * tinte[3] });
+  shader.enviar_v4("u_color", { c.r * tinte.r, c.g * tinte.g, c.b * tinte.b, c.a * tinte.a });
 
   // Emisivo
   gestor.obtener_textura(m.obtener_textura_emisiva()).activar(Datos_material::RANURA_EMISIVO);

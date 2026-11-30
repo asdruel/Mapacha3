@@ -6,9 +6,9 @@ void Datos_material::agregar_textura_color(Textura textura)
   textura_color = textura;
 }
 
-void Datos_material::colorear(float r, float g, float b, float a)
+void Datos_material::colorear(const Mate::Color& c)
 {
-  color = {r, g, b, a};
+  color = c;
 }
 
 void Datos_material::agregar_textura_emisiva(Textura textura) { textura_emisiva = textura; }
