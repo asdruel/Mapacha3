@@ -5,7 +5,7 @@
 #include "Shader_openGL.h"
 #include <Matematica.h>
 
-class Gestor;   // declaración adelantada: el include real va en Material.cpp
+class Gestor; 
 
 enum class Modo_alfa
 {

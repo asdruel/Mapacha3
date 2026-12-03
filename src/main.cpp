@@ -77,7 +77,7 @@ int main()
 
   glfwSetFramebufferSizeCallback(ventana, al_cambiar_tamano);
   glfwSetKeyCallback(ventana, al_pulsar_tecla);
-  //glfwSwapInterval(1);
+  glfwSwapInterval(1);
 
   // 3. Recursos y bucle (el bloque destruye todo ANTES de glfwTerminate)
   try
@@ -127,7 +127,7 @@ int main()
     escena.posicionar(brazo2, {-8, 0, 0});
 
     // --- Cuervo ---
-    Modelo cuervo = Importador::cargar_gltf("modelos/crow/scene.gltf", gestor, escena);
+    Modelo cuervo = Importador::cargar_gltf("../Models/AnimatedCube/glTF/AnimatedCube.gltf", gestor, escena);
     escena.escalar(cuervo, {0.2f, 0.2f, 0.2f});
     escena.posicionar(cuervo, {-20, 0, 0});
 
