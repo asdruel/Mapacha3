@@ -183,6 +183,14 @@ void Shader_openGL::enviar_m3(const std::string& nombre, const std::array<std::a
   glUniformMatrix3fv(ubicacion(nombre), 1, GL_TRUE, &matriz[0][0]);
 }
 
+void Shader_openGL::enviar_m4_arreglo(const std::string& nombre,
+                                      const std::array<std::array<float, 4>, 4>* matrices,
+                                      std::size_t cantidad) const
+{
+  // GL_TRUE: transpone, porque tus matrices son row-major
+  glUniformMatrix4fv(ubicacion(nombre), static_cast<GLsizei>(cantidad), GL_TRUE, &matrices[0][0][0]);
+}
+
 void Shader_openGL::enviar_v4(const std::string& nombre, const std::array<float, 4>& valor) const
 {
   glUniform4fv(ubicacion(nombre), 1, valor.data());

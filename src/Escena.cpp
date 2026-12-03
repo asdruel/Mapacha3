@@ -1,6 +1,9 @@
 #include <Escena.h>
 #include <cassert>
 
+#include <Gestor.h>
+#include <utility>
+
 // ===============================================================
 // Tabla_nodo
 // ===============================================================
@@ -117,16 +120,17 @@ void Tabla_nodo::actualizar_matrices()
 // ===============================================================
 // Tabla_dibujo
 // ===============================================================
-void Tabla_dibujo::agregar(std::uint32_t n, Malla m, Material mat, Mate::Color c)
+void Tabla_dibujo::agregar(std::uint32_t n, Malla m, Material mat, Mate::Color c, std::uint32_t skin)
 {
   m_nodo.push_back(n);
   m_malla.push_back(m);
   m_material.push_back(mat);
   m_tinte.push_back(c);
+  m_skin.push_back(skin);
 
   // Si añades una columna nueva y olvidas rellenarla aquí, esto avisa
   assert(m_malla.size() == m_nodo.size() && m_material.size() == m_nodo.size() &&
-         m_tinte.size() == m_nodo.size());
+         m_tinte.size() == m_nodo.size() && m_skin.size() == m_nodo.size());
 }
 
 std::uint32_t Tabla_dibujo::nodo(std::size_t k) const
@@ -153,6 +157,12 @@ const Mate::Color& Tabla_dibujo::tinte(std::size_t k) const
   return m_tinte[k];
 }
 
+std::uint32_t Tabla_dibujo::skin(std::size_t k) const
+{
+  assert(k < m_nodo.size());
+  return m_skin[k];
+}
+
 void Tabla_dibujo::tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c)
 {
   for (std::size_t k = 0; k < m_nodo.size(); k++)
@@ -161,7 +171,8 @@ void Tabla_dibujo::tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c)
   }
 }
 
-void Tabla_dibujo::copiar_nodo(std::uint32_t origen, std::uint32_t destino)
+void Tabla_dibujo::copiar_nodo(std::uint32_t origen, std::uint32_t destino,
+                               const std::function<std::uint32_t(std::uint32_t)>& traducir_skin)
 {
   const std::size_t cantidad_inicial = m_nodo.size();   // las entradas nuevas no se vuelven a visitar
 
@@ -169,7 +180,47 @@ void Tabla_dibujo::copiar_nodo(std::uint32_t origen, std::uint32_t destino)
   {
     // Los argumentos se copian antes de entrar a agregar, así que el push_back no los invalida
     if (m_nodo[k] == origen)
-      agregar(destino, m_malla[k], m_material[k], m_tinte[k]);
+      agregar(destino, m_malla[k], m_material[k], m_tinte[k], traducir_skin(m_skin[k]));
+  }
+}
+
+// ===============================================================
+// Tabla_skin
+// ===============================================================
+std::uint32_t Tabla_skin::agregar(Esqueleto esqueleto, std::vector<Modelo> nodos)
+{
+  m_esqueleto.push_back(esqueleto);
+  m_nodos.push_back(std::move(nodos));
+  m_paleta.emplace_back();
+
+  assert(m_nodos.size() == m_esqueleto.size() && m_paleta.size() == m_esqueleto.size());
+
+  return static_cast<std::uint32_t>(m_esqueleto.size() - 1);
+}
+
+Esqueleto Tabla_skin::esqueleto(std::uint32_t i) const
+{
+  assert(i < m_esqueleto.size());
+  return m_esqueleto[i];
+}
+
+const std::vector<Modelo>& Tabla_skin::nodos(std::uint32_t i) const
+{
+  assert(i < m_esqueleto.size());
+  return m_nodos[i];
+}
+
+const std::vector<Matriz4>& Tabla_skin::paleta(std::uint32_t i) const
+{
+  assert(i < m_esqueleto.size());
+  return m_paleta[i];
+}
+
+void Tabla_skin::actualizar_paletas(const Escena& escena, const Gestor& gestor)
+{
+  for (std::size_t i = 0; i < m_esqueleto.size(); i++)
+  {
+    calcular_paleta(escena, gestor.obtener_esqueleto(m_esqueleto[i]), m_nodos[i], m_paleta[i]);
   }
 }
 
@@ -202,10 +253,20 @@ Modelo Escena::crear_texto_hud(Malla malla, Material material, Modelo padre)
   return id;
 }
 
-void Escena::agregar_malla(Modelo nodo, Malla malla, Material material)
+void Escena::agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin)
 {
   assert(nodo.valor < nodos.cantidad());   // el nodo debe existir
-  m_mallas.agregar(nodo.valor, malla, material);
+  m_mallas.agregar(nodo.valor, malla, material, Mate::Color{}, skin);
+}
+
+std::uint32_t Escena::crear_skin(Esqueleto esqueleto, std::vector<Modelo> nodos_instancia)
+{
+  return m_skins.agregar(esqueleto, std::move(nodos_instancia));
+}
+
+void Escena::actualizar_paletas(const Gestor& gestor)
+{
+  m_skins.actualizar_paletas(*this, gestor);
 }
 
 void Escena::tinturar(Modelo id, const Mate::Color& c)
@@ -215,29 +276,65 @@ void Escena::tinturar(Modelo id, const Mate::Color& c)
   m_textos_hud.tintar_nodo(id.valor, c);
 }
 
-// ===============================================================
-// Clonar: el padre se deduce de la columna 'padre' (costo único, al clonar)
-// ===============================================================
-Modelo Escena::clonar(Modelo origen, Modelo padre)
+Modelo Escena::clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa)
 {
-  const std::uint32_t o = origen.valor;
-  const std::uint32_t cantidad_inicial = static_cast<std::uint32_t>(nodos.cantidad());
-
   const Modelo copia = crear_nodo(padre);
-  const std::uint32_t c = copia.valor;
-
-  nodos.copiar_transformacion(c, o);
-
-  m_mallas.copiar_nodo(o, c);
-  m_textos.copiar_nodo(o, c);
-  m_textos_hud.copiar_nodo(o, c);
+  nodos.copiar_transformacion(copia.valor, origen.valor);
+  mapa[origen.valor] = copia.valor;
 
   // Los hijos del origen siempre tienen id mayor y existían antes de clonar
-  for (std::uint32_t i = o + 1; i < cantidad_inicial; i++)
+  for (std::uint32_t i = origen.valor + 1; i < cantidad_inicial; i++)
   {
-    if (nodos.padre(i) == o) clonar(Modelo{ i }, copia);
+    if (nodos.padre(i) == origen.valor) clonar_estructura(Modelo{ i }, copia, cantidad_inicial, mapa);
   }
   return copia;
+}
+
+Modelo Escena::clonar(Modelo origen, Modelo padre, Mapa_nodos& mapa)
+{
+  assert(origen.valido() && origen.valor < nodos.cantidad());
+
+  mapa.clear();
+  const Modelo copia = clonar_estructura(origen, padre, static_cast<std::uint32_t>(nodos.cantidad()), mapa);
+
+  // Una fila de skin nueva por cada fila usada por las entradas copiadas.
+  // Los nodos que no se clonaron (por ejemplo, huesos fuera del subárbol) se quedan como estaban.
+  std::map<std::uint32_t, std::uint32_t> filas_nuevas;   // fila original -> fila de la copia
+
+  auto fila_para_copia = [&](std::uint32_t fila_original) -> std::uint32_t
+  {
+    if (fila_original == ID_INVALIDO) return ID_INVALIDO;
+
+    auto it = filas_nuevas.find(fila_original);
+    if (it != filas_nuevas.end()) return it->second;
+
+    std::vector<Modelo> nodos_copia = m_skins.nodos(fila_original);   // copia del mapeo original
+    for (Modelo& m : nodos_copia)
+    {
+      auto p = mapa.find(m.valor);
+      if (p != mapa.end()) m = Modelo{ p->second };
+    }
+
+    const std::uint32_t nueva = m_skins.agregar(m_skins.esqueleto(fila_original), std::move(nodos_copia));
+    filas_nuevas[fila_original] = nueva;
+    return nueva;
+  };
+
+  // El mapa está ordenado por id original, así que las entradas conservan su orden relativo
+  for (const auto& par : mapa)
+  {
+    m_mallas.copiar_nodo(par.first, par.second, fila_para_copia);
+    m_textos.copiar_nodo(par.first, par.second, fila_para_copia);
+    m_textos_hud.copiar_nodo(par.first, par.second, fila_para_copia);
+  }
+
+  return copia;
+}
+
+Modelo Escena::clonar(Modelo origen, Modelo padre)
+{
+  Mapa_nodos mapa;
+  return clonar(origen, padre, mapa);
 }
 
 // ===============================================================

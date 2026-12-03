@@ -28,6 +28,11 @@ public:
 
     void enviar_m4(const std::string& nombre, const std::array<std::array<float, 4>, 4>& matriz) const;
     void enviar_m3(const std::string& nombre, const std::array<std::array<float, 3>, 3>& matriz) const;
+
+    // Envía un arreglo de 'cantidad' matrices 4x4 consecutivas (uniform mat4 nombre[N])
+    void enviar_m4_arreglo(const std::string& nombre, const std::array<std::array<float, 4>, 4>* matrices,
+                           std::size_t cantidad) const;
+                           
     void enviar_v4(const std::string& nombre, const std::array<float, 4>& valor) const;
     void enviar_v3(const std::string& nombre, const std::array<float, 3>& valor) const;
     void enviar_float(const std::string& nombre, float valor) const;

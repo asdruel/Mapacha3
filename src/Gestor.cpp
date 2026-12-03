@@ -80,3 +80,39 @@ const Malla_openGL& Gestor::obtener_malla(Malla id) const
   }
   return m_mallas[id.valor];
 }
+
+// ---------------------------------------------------------------
+// Animaciones
+// ---------------------------------------------------------------
+Animacion Gestor::crear_animacion(Clip_animacion clip)
+{
+  m_animaciones.push_back(std::move(clip));
+  return Animacion{ static_cast<std::uint32_t>(m_animaciones.size() - 1) };
+}
+
+const Clip_animacion& Gestor::obtener_animacion(Animacion id) const
+{
+  if (!id.valido() || id.valor >= m_animaciones.size())
+  {
+    throw std::runtime_error("Gestor: Id_animacion invalido");
+  }
+  return m_animaciones[id.valor];
+}
+
+// ---------------------------------------------------------------
+// Esqueletos
+// ---------------------------------------------------------------
+Esqueleto Gestor::crear_esqueleto(Datos_esqueleto esqueleto)
+{
+  m_esqueletos.push_back(std::move(esqueleto));
+  return Esqueleto{ static_cast<std::uint32_t>(m_esqueletos.size() - 1) };
+}
+
+const Datos_esqueleto& Gestor::obtener_esqueleto(Esqueleto id) const
+{
+  if (!id.valido() || id.valor >= m_esqueletos.size())
+  {
+    throw std::runtime_error("Gestor: Id_esqueleto invalido");
+  }
+  return m_esqueletos[id.valor];
+}

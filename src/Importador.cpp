@@ -4,9 +4,9 @@
 #include <Escena.h>
 #include <Gestor.h>
 #include <Datos_material.h>
+#include <Clip_animacion.h>
 #include <Matematica.h>
 #include <Id.h>
-// CAMBIO: ya no se incluye <Parte.h>
 
 // El #define CGLTF_IMPLEMENTATION vive en otro .cpp; aquí solo se usa la interfaz.
 #include <lib/cgltf.h>
@@ -230,7 +230,7 @@ namespace
 
   // ===============================================================
   // Trabajo: todo el estado temporal de UN import.
-  // Vive solo durante cargar_gltf y se destruye al terminar.
+  // Vive solo durante cargar_gltf_completo y se destruye al terminar.
   // ===============================================================
   struct Trabajo
   {
@@ -245,6 +245,21 @@ namespace
     std::unordered_map<std::uint64_t, Textura> cache_texturas;     // (imagen, es_color) -> Textura
     std::unordered_map<const cgltf_primitive*, Malla> cache_mallas;
     std::vector<bool> visitado;                                    // por nodo, para detectar ciclos
+
+
+    // Malla con skin que espera a que el mapeo de nodos esté completo para registrarse
+    struct Dibujo_pendiente
+    {
+      Modelo      nodo;
+      Malla       malla;
+      Material    material;
+      std::size_t skin;   // índice del cgltf_skin
+    };
+    std::vector<Dibujo_pendiente> dibujos_con_skin;
+
+    std::vector<Modelo>    nodos_modelo;          // nodo glTF -> Modelo creado (inválido si no se creó)
+    std::vector<Animacion> animaciones_creadas;   // una por cada cgltf_animation
+    std::vector<Esqueleto> esqueletos_creados;    // uno por cada cgltf_skin
 
     // Estadísticas para el resumen final
     std::size_t n_modelos = 0;
@@ -407,7 +422,6 @@ namespace
         Datos_material material;
         const std::string donde = "material[" + a_texto(i) + "] " + nombre_de(m.name);
 
-        //float color[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
         Mate::Color color;
         const cgltf_texture_view* vista_color = nullptr;
 
@@ -415,10 +429,8 @@ namespace
         {
           const auto& pbr = m.pbr_metallic_roughness;
 
-          //for (int k = 0; k < 4; k++) color[k] = pbr.base_color_factor[k];
-          
           color = { pbr.base_color_factor[0], pbr.base_color_factor[1],
-          pbr.base_color_factor[2], pbr.base_color_factor[3] };
+                    pbr.base_color_factor[2], pbr.base_color_factor[3] };
 
           vista_color = &pbr.base_color_texture;
 
@@ -429,10 +441,8 @@ namespace
         {
           const auto& sg = m.pbr_specular_glossiness;
 
-          //for (int k = 0; k < 4; k++) color[k] = sg.diffuse_factor[k];
-
           color = { sg.diffuse_factor[0], sg.diffuse_factor[1],
-          sg.diffuse_factor[2], sg.diffuse_factor[3] };
+                    sg.diffuse_factor[2], sg.diffuse_factor[3] };
 
           vista_color = &sg.diffuse_texture;
           avisos.agregar("Material specular-glossiness (se usa solo el color difuso)", donde);
@@ -555,6 +565,8 @@ namespace
       const cgltf_accessor* a_nor = nullptr;
       const cgltf_accessor* a_uv = nullptr;          // el TEXCOORD que pide el material
       const cgltf_accessor* a_uv_cero = nullptr;     // TEXCOORD_0 por si el pedido no existe
+      const cgltf_accessor* a_joints = nullptr;
+      const cgltf_accessor* a_pesos  = nullptr;
       const int uv_pedido = info ? info->texcoord : 0;
 
       for (std::size_t i = 0; i < prim.attributes_count; i++)
@@ -580,8 +592,18 @@ namespace
           avisos.agregar("Tangentes ignoradas", donde);
         else if (at.type == cgltf_attribute_type_color)
           avisos.agregar("Colores de vertice ignorados", donde);
-        else if (at.type == cgltf_attribute_type_joints || at.type == cgltf_attribute_type_weights)
-          avisos.agregar("Joints/weights de skinning ignorados (el modelo se ve en pose base)", donde);
+
+        else if (at.type == cgltf_attribute_type_joints)
+        {
+          if (at.index == 0) a_joints = at.data;
+          else avisos.agregar("JOINTS_1 en adelante ignorados (solo 4 huesos por vertice)", donde);
+        }
+        else if (at.type == cgltf_attribute_type_weights)
+        {
+          if (at.index == 0) a_pesos = at.data;
+          else avisos.agregar("WEIGHTS_1 en adelante ignorados (solo 4 huesos por vertice)", donde);
+        }
+
         else
           avisos.agregar("Atributo desconocido ignorado",
                          donde + " atributo " + (at.name ? at.name : "?"));
@@ -617,11 +639,63 @@ namespace
       if (a_uv && a_uv->count != cantidad_vertices)
         fallar(donde, "TEXCOORD tiene " + a_texto(a_uv->count) + " elementos y POSITION " + a_texto(cantidad_vertices));
 
+
+      // El skin solo se usa si están los dos atributos
+      if ((a_joints != nullptr) != (a_pesos != nullptr))
+      {
+        avisos.agregar("Primitiva con JOINTS_0 o WEIGHTS_0 pero no ambos (se ignora el skin)", donde);
+        a_joints = nullptr;
+        a_pesos  = nullptr;
+      }
+      const bool con_skin = (a_joints != nullptr);
+
+      if (con_skin)
+      {
+        if (a_joints->type != cgltf_type_vec4) fallar(donde, "JOINTS_0 no es vec4");
+        if (a_pesos->type  != cgltf_type_vec4) fallar(donde, "WEIGHTS_0 no es vec4");
+        if (a_joints->count != cantidad_vertices || a_pesos->count != cantidad_vertices)
+          fallar(donde, "JOINTS_0/WEIGHTS_0 no tienen el mismo conteo que POSITION");
+      }
+
+
+
       // --- Leer datos ---
       std::vector<float> pos, nor, uv;
       leer_floats(a_pos, 3, "POSITION", donde, pos);
       if (a_nor) leer_floats(a_nor, 3, "NORMAL", donde, nor);
       if (a_uv)  leer_floats(a_uv, 2, "TEXCOORD", donde, uv);
+
+      std::vector<float> joints, pesos;
+      if (con_skin)
+      {
+        leer_floats(a_joints, 4, "JOINTS_0", donde, joints);   // cgltf entrega los índices como float
+        leer_floats(a_pesos,  4, "WEIGHTS_0", donde, pesos);
+
+        // Los pesos deben sumar 1; si no, se normalizan
+        std::size_t pesos_corregidos = 0;
+        for (std::size_t v = 0; v < cantidad_vertices; v++)
+        {
+          float* p = &pesos[v * 4];
+          const float suma = p[0] + p[1] + p[2] + p[3];
+
+          if (suma > 1e-6f && std::isfinite(suma))
+          {
+            if (std::fabs(suma - 1.0f) > 1e-3f)
+            {
+              for (int k = 0; k < 4; k++) p[k] /= suma;
+              pesos_corregidos++;
+            }
+          }
+          else
+          {
+            p[0] = 1.0f; p[1] = p[2] = p[3] = 0.0f;   // sin pesos: se pega al primer hueso
+            pesos_corregidos++;
+          }
+        }
+        if (pesos_corregidos > 0)
+          avisos.agregar("Pesos de skinning que no sumaban 1 (se normalizaron)",
+                         donde + ": " + a_texto(pesos_corregidos) + " vertices");
+      }
 
       for (std::size_t i = 0; i < pos.size(); i++)
       {
@@ -694,6 +768,7 @@ namespace
         return vacia;
       }
 
+      const std::size_t floats_por_vertice = con_skin ? 16 : 8;
       // --- Construir los vértices finales [pos normal uv] ---
       std::vector<float> vertices;
       std::vector<unsigned int> indices;
@@ -725,12 +800,17 @@ namespace
 
         vertices.push_back(u);
         vertices.push_back(w);
+        if (con_skin)
+        {
+          for (int k = 0; k < 4; k++) vertices.push_back(joints[v * 4 + k]);
+          for (int k = 0; k < 4; k++) vertices.push_back(pesos[v * 4 + k]);
+        }
       };
 
       if (a_nor)
       {
         // Con normales: vértices compartidos tal cual vienen en el archivo
-        vertices.reserve(cantidad_vertices * 8);
+        vertices.reserve(cantidad_vertices * floats_por_vertice);
         std::size_t normales_malas = 0;
 
         for (unsigned int v = 0; v < cantidad_vertices; v++)
@@ -756,7 +836,7 @@ namespace
         // Cada triángulo recibe sus 3 vértices propios con la normal de su cara.
         avisos.agregar("Primitiva sin normales (se generaron normales planas)", donde);
 
-        vertices.reserve(tri.size() * 8);
+        vertices.reserve(tri.size() * floats_por_vertice);
         indices.reserve(tri.size());
 
         for (std::size_t t = 0; t < tri.size(); t += 3)
@@ -773,7 +853,7 @@ namespace
 
           for (unsigned int v : { a, b, c })
           {
-            indices.push_back(static_cast<unsigned int>(vertices.size() / 8));
+            indices.push_back(static_cast<unsigned int>(vertices.size() / floats_por_vertice));
             agregar_vertice(v, n[0], n[1], n[2]);
           }
         }
@@ -784,7 +864,10 @@ namespace
       try
       {
         while (glGetError() != GL_NO_ERROR) {}   // limpia errores viejos que no son de esta malla
-        resultado = gestor.crear_malla(vertices, indices);
+        
+        Formulario_malla formulario;
+        if (con_skin) formulario.atributos = { 3, 3, 2, 4, 4 };   // pos, normal, uv, joints, pesos
+        resultado = gestor.crear_malla(vertices, indices, formulario);
       }
       catch (const std::exception& e)
       {
@@ -904,7 +987,6 @@ namespace
 
     // -----------------------------------------------------------
     // NODOS: crea el nodo y baja recursivamente por sus hijos
-    // CAMBIO: usa escena.crear_nodo y las tablas en vez de Parte
     // -----------------------------------------------------------
     void crear_nodo(const cgltf_node* nodo, Modelo padre, int profundidad)
     {
@@ -917,7 +999,6 @@ namespace
         fallar(donde, "el nodo aparece mas de una vez en la jerarquia (ciclo o varios padres)");
       visitado[indice] = true;
 
-      if (nodo->skin)   avisos.agregar("Skin ignorado (sin animacion de huesos)", donde);
       if (nodo->camera) avisos.agregar("Camara del modelo ignorada", donde);
       if (nodo->light)  avisos.agregar("Luz del modelo ignorada", donde);
 
@@ -934,7 +1015,12 @@ namespace
       escena.escalar(este, esc);
       n_modelos++;
 
+      nodos_modelo[indice] = este;
+
       const cgltf_mesh* malla = nodo->mesh;
+
+      const bool tiene_skin = (nodo->skin != nullptr);
+      const std::size_t indice_skin = tiene_skin ? cgltf_skin_index(datos, nodo->skin) : 0;
 
       if (malla && malla->primitives_count == 0)
         avisos.agregar("Malla sin primitivas", donde + " mesh " + nombre_de(malla->name));
@@ -950,7 +1036,9 @@ namespace
         if (id_malla.valido())
         {
           const InfoMaterial* info = info_de(prim);
-          escena.agregar_malla(este, id_malla, info ? info->id : Material{});
+          const Material material = info ? info->id : Material{};
+          if (tiene_skin) dibujos_con_skin.push_back({ este, id_malla, material, indice_skin });
+          else            escena.agregar_malla(este, id_malla, material);
           n_partes++;
         }
       }
@@ -969,7 +1057,10 @@ namespace
 
           const InfoMaterial* info = info_de(prim);
           const Modelo hijo = escena.crear_nodo(este);
-          escena.agregar_malla(hijo, id_malla, info ? info->id : Material{});
+
+          const Material material = info ? info->id : Material{};
+          if (tiene_skin) dibujos_con_skin.push_back({ hijo, id_malla, material, indice_skin });
+          else            escena.agregar_malla(hijo, id_malla, material);
           n_modelos++;
           n_partes++;
         }
@@ -980,6 +1071,201 @@ namespace
     }
 
     // -----------------------------------------------------------
+    // ANIMACIONES: cada cgltf_animation = un Clip_animacion en el Gestor.
+    // Se llama después de crear los nodos: necesita 'nodos_modelo' completo.
+    // El clip i del archivo queda en animaciones_creadas[i], aunque esté vacío.
+    // -----------------------------------------------------------
+    void crear_animaciones()
+    {
+      animaciones_creadas.clear();
+
+      for (std::size_t i = 0; i < datos->animations_count; i++)
+      {
+        const cgltf_animation& anim = datos->animations[i];
+        const std::string donde = "animation[" + a_texto(i) + "] " + nombre_de(anim.name);
+
+        Clip_animacion clip;
+        if (anim.name) clip.nombre = anim.name;
+
+        for (std::size_t c = 0; c < anim.channels_count; c++)
+        {
+          const cgltf_animation_channel& canal_gltf = anim.channels[c];
+          const std::string donde_canal = donde + " > channel[" + a_texto(c) + "]";
+
+          if (!canal_gltf.target_node || !canal_gltf.sampler)
+          {
+            avisos.agregar("Canal de animacion sin nodo o sin sampler (omitido)", donde_canal);
+            continue;
+          }
+
+          // Propiedad
+          Propiedad_canal propiedad;
+          switch (canal_gltf.target_path)
+          {
+            case cgltf_animation_path_type_translation: propiedad = Propiedad_canal::TRASLACION; break;
+            case cgltf_animation_path_type_rotation:    propiedad = Propiedad_canal::ROTACION;   break;
+            case cgltf_animation_path_type_scale:       propiedad = Propiedad_canal::ESCALA;     break;
+            default:
+              avisos.agregar("Canal de animacion omitido (solo traslacion, rotacion y escala; los morph weights no)",
+                             donde_canal);
+              continue;
+          }
+
+          // Nodo destino
+          const std::size_t indice_nodo = cgltf_node_index(datos, canal_gltf.target_node);
+          if (!nodos_modelo[indice_nodo].valido())
+          {
+            avisos.agregar("Canal de animacion apunta a un nodo que no se importo (omitido)", donde_canal);
+            continue;
+          }
+
+          // Interpolación
+          Interpolacion modo;
+          switch (canal_gltf.sampler->interpolation)
+          {
+            case cgltf_interpolation_type_step:
+              modo = Interpolacion::ESCALON;
+              break;
+            case cgltf_interpolation_type_cubic_spline:
+              modo = Interpolacion::SPLINE_CUBICA;
+              avisos.agregar("Interpolacion CUBICSPLINE aun no soportada (se usa lineal entre los valores)", donde_canal);
+              break;
+            default:
+              modo = Interpolacion::LINEAL;
+              break;
+          }
+
+          const cgltf_accessor* entrada = canal_gltf.sampler->input;    // tiempos
+          const cgltf_accessor* salida  = canal_gltf.sampler->output;   // valores
+
+          const std::size_t componentes  = (propiedad == Propiedad_canal::ROTACION) ? 4 : 3;
+          const std::size_t por_keyframe = (modo == Interpolacion::SPLINE_CUBICA) ? 3 : 1;
+
+          if (entrada->count == 0)
+          {
+            avisos.agregar("Canal de animacion sin keyframes (omitido)", donde_canal);
+            continue;
+          }
+          if (salida->count != entrada->count * por_keyframe)
+            fallar(donde_canal, "el sampler tiene " + a_texto(entrada->count) + " tiempos pero " +
+                                a_texto(salida->count) + " valores (se esperaban " +
+                                a_texto(entrada->count * por_keyframe) + ")");
+
+          Canal_animacion canal;
+          canal.nodo_local = static_cast<std::uint32_t>(indice_nodo);
+          canal.propiedad  = propiedad;
+          canal.modo       = modo;
+
+          leer_floats(entrada, 1, "tiempos de animacion", donde_canal, canal.tiempos);
+          leer_floats(salida, componentes, "valores de animacion", donde_canal, canal.valores);
+
+          for (std::size_t k = 0; k < canal.tiempos.size(); k++)
+          {
+            if (!std::isfinite(canal.tiempos[k]))
+              fallar(donde_canal, "el tiempo del keyframe " + a_texto(k) + " es NaN/infinito");
+            if (k > 0 && canal.tiempos[k] < canal.tiempos[k - 1])
+              fallar(donde_canal, "los tiempos no son ascendentes en el keyframe " + a_texto(k));
+          }
+
+          if (canal.tiempos.back() > clip.duracion) clip.duracion = canal.tiempos.back();
+
+          clip.canales.push_back(std::move(canal));
+        }
+
+        if (clip.canales.empty())
+          avisos.agregar("Animacion sin canales utilizables", donde);
+
+        animaciones_creadas.push_back(gestor.crear_animacion(std::move(clip)));
+      }
+    }
+
+        // -----------------------------------------------------------
+    // ESQUELETOS: cada cgltf_skin = un Datos_esqueleto en el Gestor.
+    // Se llama después de crear los nodos (necesita 'nodos_modelo').
+    // El skin i del archivo queda en esqueletos_creados[i].
+    // -----------------------------------------------------------
+    void crear_esqueletos()
+    {
+      esqueletos_creados.clear();
+
+      for (std::size_t i = 0; i < datos->skins_count; i++)
+      {
+        const cgltf_skin& skin = datos->skins[i];
+        const std::string donde = "skin[" + a_texto(i) + "] " + nombre_de(skin.name);
+
+        Datos_esqueleto esqueleto;
+
+        if (skin.joints_count == 0)
+          avisos.agregar("Skin sin huesos", donde);
+
+        if (skin.joints_count > MAX_HUESOS)
+          avisos.agregar("Skin con mas huesos que MAX_HUESOS (se dibuja sin skinning)",
+                         donde + ": " + a_texto(skin.joints_count) + " huesos");
+
+        // Huesos, en el orden de skin.joints
+        esqueleto.huesos.reserve(skin.joints_count);
+        for (std::size_t j = 0; j < skin.joints_count; j++)
+        {
+          const std::size_t indice_nodo = cgltf_node_index(datos, skin.joints[j]);
+
+          esqueleto.huesos.push_back(static_cast<std::uint32_t>(indice_nodo));
+        }
+
+        // Inverse bind matrices
+        if (skin.inverse_bind_matrices)
+        {
+          const cgltf_accessor* acc = skin.inverse_bind_matrices;
+
+          if (acc->type != cgltf_type_mat4)
+            fallar(donde, "inverseBindMatrices no es mat4");
+          if (acc->count != skin.joints_count)
+            fallar(donde, "hay " + a_texto(skin.joints_count) + " huesos pero " +
+                          a_texto(acc->count) + " inverse bind matrices");
+
+          std::vector<float> planas;
+          leer_floats(acc, 16, "inverseBindMatrices", donde, planas);
+
+          for (std::size_t k = 0; k < skin.joints_count; k++)
+          {
+            // glTF es column-major: elemento (fila f, columna c) = m[c*4 + f]
+            const float* m = &planas[k * 16];
+            std::array<std::array<float, 4>, 4> ibm;
+            for (int f = 0; f < 4; f++)
+              for (int c = 0; c < 4; c++)
+                ibm[f][c] = m[c * 4 + f];
+
+            esqueleto.ibm.push_back(ibm);
+          }
+        }
+        else
+        {
+          // La spec dice que, si faltan, son identidades
+          esqueleto.ibm.assign(skin.joints_count, Mate::matriz_identidad);
+        }
+
+        esqueletos_creados.push_back(gestor.crear_esqueleto(std::move(esqueleto)));
+      }
+    }
+
+    // -----------------------------------------------------------
+    // SKINS: registra las mallas con esqueleto. Va al final, cuando
+    // 'nodos_modelo' está completo. Una fila de Tabla_skin por cada
+    // skin glTF usado (las mallas que comparten skin comparten fila).
+    // -----------------------------------------------------------
+    void registrar_skins()
+    {
+      std::vector<std::uint32_t> fila_de_skin(esqueletos_creados.size(), ID_INVALIDO);
+
+      for (const Dibujo_pendiente& d : dibujos_con_skin)
+      {
+        if (fila_de_skin[d.skin] == ID_INVALIDO)
+          fila_de_skin[d.skin] = escena.crear_skin(esqueletos_creados[d.skin], nodos_modelo);
+
+        escena.agregar_malla(d.nodo, d.malla, d.material, fila_de_skin[d.skin]);
+      }
+    }
+
+    // -----------------------------------------------------------
     // Punto de entrada del trabajo
     // -----------------------------------------------------------
     Modelo ejecutar(Modelo padre)
@@ -987,13 +1273,8 @@ namespace
       if (datos->meshes_count == 0) avisos.agregar("El archivo no contiene mallas", ruta);
       if (datos->nodes_count == 0)  avisos.agregar("El archivo no contiene nodos", ruta);
 
-      if (datos->animations_count > 0)
-        avisos.agregar("Animaciones ignoradas (el motor aun no las soporta)",
-                       a_texto(datos->animations_count) + " animacion(es)");
-      if (datos->skins_count > 0)
-        avisos.agregar("Skins ignorados", a_texto(datos->skins_count) + " skin(s)");
-
       crear_materiales();
+      crear_esqueletos();
 
       // Escena a importar: la que marca el archivo, o la primera
       const cgltf_scene* escena_gltf = datos->scene;
@@ -1004,10 +1285,11 @@ namespace
                        " de " + a_texto(datos->scenes_count));
 
       // Nodo raíz vacío: el "manubrio" de todo el objeto importado
-      const Modelo raiz = escena.crear_nodo(padre);   // CAMBIO: antes crear_modelo(padre)
+      const Modelo raiz = escena.crear_nodo(padre);
       n_modelos++;
 
       visitado.assign(datos->nodes_count, false);
+      nodos_modelo.assign(datos->nodes_count, Modelo{});
 
       if (escena_gltf)
       {
@@ -1023,6 +1305,9 @@ namespace
           if (!datos->nodes[i].parent) crear_nodo(&datos->nodes[i], raiz, 0);
         }
       }
+
+      crear_animaciones();
+      registrar_skins();
 
       if (n_partes == 0)
         avisos.agregar("No se creo ninguna parte dibujable", ruta);
@@ -1049,7 +1334,7 @@ namespace
 // ===============================================================
 // API pública
 // ===============================================================
-Modelo Importador::cargar_gltf(const std::string& ruta_original, Gestor& gestor, Escena& escena, Modelo padre)
+Modelo_importado Importador::cargar_gltf_completo(const std::string& ruta_original, Gestor& gestor, Escena& escena, Modelo padre)
 {
   const std::string ruta = normalizar_ruta(ruta_original);
   const std::string prefijo = "[Importador] '" + ruta + "': ";
@@ -1147,7 +1432,7 @@ Modelo Importador::cargar_gltf(const std::string& ruta_original, Gestor& gestor,
       throw std::runtime_error(prefijo + "el modelo no pasa la validacion glTF: " + texto_resultado(resultado) +
                                " (accessor/bufferView fuera de rango o referencia rota)");
 
-    // 6. Crear materiales, mallas y nodos
+    // 6. Crear materiales, mallas, nodos y animaciones
     Trabajo trabajo(datos.get(), gestor, escena, avisos, ruta);
     const Modelo raiz = trabajo.ejecutar(padre);
 
@@ -1157,7 +1442,13 @@ Modelo Importador::cargar_gltf(const std::string& ruta_original, Gestor& gestor,
               << trabajo.n_partes << " partes dibujables, "
               << trabajo.n_triangulos << " triangulos, "
               << trabajo.n_texturas << " texturas\n";
-    return raiz;
+
+    Modelo_importado importado;
+    importado.raiz        = raiz;
+    importado.nodos       = std::move(trabajo.nodos_modelo);
+    importado.animaciones = std::move(trabajo.animaciones_creadas);
+    importado.esqueletos  = std::move(trabajo.esqueletos_creados);
+    return importado;
   }
   catch (const std::exception& e)
   {
@@ -1168,4 +1459,30 @@ Modelo Importador::cargar_gltf(const std::string& ruta_original, Gestor& gestor,
     if (mensaje.rfind("[Importador]", 0) == 0) throw;   // ya trae contexto
     throw std::runtime_error(prefijo + mensaje);
   }
+}
+
+// Envoltura de siempre: solo devuelve la raíz
+Modelo Importador::cargar_gltf(const std::string& ruta, Gestor& gestor, Escena& escena, Modelo padre)
+{
+  return cargar_gltf_completo(ruta, gestor, escena, padre).raiz;
+}
+
+Modelo_importado Importador::clonar_modelo(const Modelo_importado& origen, Escena& escena, Modelo padre)
+{
+  Mapa_nodos mapa;
+
+  Modelo_importado copia;
+  copia.raiz        = escena.clonar(origen.raiz, padre, mapa);
+  copia.animaciones = origen.animaciones;   // datos compartidos
+  copia.esqueletos  = origen.esqueletos;    // datos compartidos
+
+  // nodo glTF i -> nodo de la copia (inválido si ese nodo no se importó)
+  copia.nodos.reserve(origen.nodos.size());
+  for (const Modelo& m : origen.nodos)
+  {
+    auto it = mapa.find(m.valor);
+    copia.nodos.push_back(it != mapa.end() ? Modelo{ it->second } : Modelo{});
+  }
+
+  return copia;
 }

@@ -72,6 +72,7 @@ namespace Mate
   Cuate q_desde_eje(const std::array<float, 3>& eje, float angulo);
   Cuate x_q_q(const Cuate& a, const Cuate& b);
   Cuate normalizar_q(const Cuate& q);
+  Cuate slerp(const Cuate& a, const Cuate& b, float t);
   std::array<std::array<float, 4>, 4> obtener_m_rotacion(const Cuate& q);
 
   // Matriz para transformar normales: inversa traspuesta de la parte 3x3 de la matriz de modelo

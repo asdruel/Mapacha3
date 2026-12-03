@@ -192,6 +192,46 @@ namespace Mate
     }};
   }
 
+    Cuate slerp(const Cuate& a, const Cuate& b, float t)
+  {
+    float coseno = a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+
+    // q y -q son el mismo giro. Si el producto punto es negativo, se invierte 'b'
+    // para recorrer el camino corto y no dar la vuelta larga.
+    Cuate destino = b;
+    if (coseno < 0.0f)
+    {
+      destino = { -b.x, -b.y, -b.z, -b.w };
+      coseno = -coseno;
+    }
+
+    float peso_a;
+    float peso_b;
+
+    if (coseno > 0.9995f)
+    {
+      // Casi iguales: sin(theta) tiende a 0 y la división sería inestable.
+      // La interpolación lineal es prácticamente exacta en este caso.
+      peso_a = 1.0f - t;
+      peso_b = t;
+    }
+    else
+    {
+      const float theta_total = std::acos(coseno);
+      const float seno_total  = std::sin(theta_total);
+
+      peso_a = std::sin((1.0f - t) * theta_total) / seno_total;
+      peso_b = std::sin(t * theta_total) / seno_total;
+    }
+
+    return normalizar_q({
+      peso_a * a.x + peso_b * destino.x,
+      peso_a * a.y + peso_b * destino.y,
+      peso_a * a.z + peso_b * destino.z,
+      peso_a * a.w + peso_b * destino.w
+    });
+  }
+
 
 
 

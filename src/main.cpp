@@ -15,6 +15,10 @@
 #include <Gestor.h>
 #include <Escena.h>
 #include <Renderizador.h>
+#include <Clip_animacion.h>
+#include <Muestreo.h>
+#include <Reproductor.h>
+#include <cmath>
 
 static int pantalla_x = 1200;
 static int pantalla_y = 600;
@@ -127,9 +131,64 @@ int main()
     escena.posicionar(brazo2, {-8, 0, 0});
 
     // --- Cuervo ---
-    Modelo cuervo = Importador::cargar_gltf("../Models/AnimatedCube/glTF/AnimatedCube.gltf", gestor, escena);
+    Modelo cuervo = Importador::cargar_gltf("modelos/crow/scene.gltf", gestor, escena);
     escena.escalar(cuervo, {0.2f, 0.2f, 0.2f});
     escena.posicionar(cuervo, {-20, 0, 0});
+
+
+
+        // --- Cubo animado ---
+    auto cubo = Importador::cargar_gltf_completo("../Models/AnimatedCube/glTF/AnimatedCube.gltf", gestor, escena);
+    escena.posicionar(cubo.raiz, {0.0f, 2.0f, -3.0f});
+
+    Reproductor reproductor_cubo(cubo.animaciones[0], cubo.nodos);
+
+    reproductor_cubo.definir_velocidad(0.25f);
+    reproductor_cubo.definir_bucle(false);
+
+        // --- BoxAnimated ---
+    auto caja = Importador::cargar_gltf_completo("../Models/BoxAnimated/glTF/BoxAnimated.gltf", gestor, escena);
+    escena.posicionar(caja.raiz, {4.0f, 2.0f, -3.0f});
+
+    Reproductor reproductor_caja(caja.animaciones[0], caja.nodos);
+
+
+    // --- Fox animado ---
+    Modelo_importado zorro = Importador::cargar_gltf_completo("../Models/Fox/glTF/Fox.gltf", gestor, escena);
+    escena.escalar(zorro.raiz, 0.03f);   // el Fox mide ~100 unidades
+
+
+    escena.posicionar(zorro.raiz, {-10.0f, 0.0f, -3.0f});
+    Reproductor reproductor_zorro(zorro.animaciones[1], zorro.nodos);   // 0 = Survey, 1 = Walk, 2 = Run
+
+  
+
+    // --- 100 zorros: el original más 99 clones, cada uno con su Reproductor ---
+    std::vector<Reproductor> reproductores_zorros;
+    const int lado_zorros = 10;
+
+    for (int i = 0; i < lado_zorros; i++)
+    {
+      for (int j = 0; j < lado_zorros; j++)
+      {
+        //const bool es_original = (i == 0 && j == 0);
+        //Modelo_importado instancia = es_original ? zorro : Importador::clonar_modelo(zorro, escena);
+
+        Modelo_importado instancia = Importador::clonar_modelo(zorro, escena);
+
+        escena.posicionar(instancia.raiz, {60.0f + i * 6.0f, 0.0f, -5.0f - j * 6.0f});
+
+        Reproductor r(instancia.animaciones[(i + j) % 3], instancia.nodos);
+        r.definir_tiempo(0.13f * static_cast<float>(i * lado_zorros + j));
+        r.definir_velocidad(0.8f + 0.04f * static_cast<float>(j));
+        reproductores_zorros.push_back(std::move(r));
+      }
+    }
+
+
+    std::printf("filas de skin: %zu\n", escena.skins().cantidad());
+
+
 
     // --- 400 esferas ---
     const int lado2 = 20;
@@ -246,8 +305,19 @@ int main()
       escena.rotar(nucleo, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
       escena.rotar(torso, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
 
+      //Animaciones
+      reproductor_caja.actualizar(dt, escena, gestor);
+      reproductor_cubo.actualizar(dt, escena, gestor);
+
+      reproductor_zorro.actualizar(dt, escena, gestor);
+      
+      for (Reproductor& r : reproductores_zorros) r.actualizar(dt, escena, gestor);
+
+
+
       // Pasada de matrices y dibujo
       escena.actualizar_matrices();
+      escena.actualizar_paletas(gestor);
       renderizador.dibujar(escena, gestor, shader, shader_texto, vp,
                            static_cast<float>(pantalla_x), static_cast<float>(pantalla_y));
 

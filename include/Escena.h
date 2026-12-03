@@ -5,8 +5,15 @@
 #include <vector>
 #include <Id.h>
 #include <Matematica.h>
+#include <Datos_esqueleto.h>
+#include <functional>
+#include <map>
+
 
 using Matriz4 = std::array<std::array<float, 4>, 4>;
+
+// nodo original -> nodo copia (lo devuelve Escena::clonar)
+using Mapa_nodos = std::map<std::uint32_t, std::uint32_t>;
 
 // ---------------------------------------------------------------
 // Tabla de nodos: el índice ES el id. Todo nodo tiene una fila aquí.
@@ -66,28 +73,64 @@ class Tabla_dibujo
   public:
     // Única forma de crear una entrada. Todo por valor: copiar_nodo
     // llama a agregar con datos de la propia tabla.
+
     void agregar(std::uint32_t n, Malla m, Material mat,
-                 Mate::Color c = Mate::Color{});
+                 Mate::Color c = Mate::Color{}, std::uint32_t skin = ID_INVALIDO);
 
     std::size_t cantidad() const { return m_nodo.size(); }
 
     // Lectura por número de entrada
-    std::uint32_t               nodo(std::size_t k) const;
-    Malla                       malla(std::size_t k) const;
-    Material                    material(std::size_t k) const;
+    std::uint32_t nodo(std::size_t k) const;
+    Malla malla(std::size_t k) const;
+    Material material(std::size_t k) const;
     const Mate::Color& tinte(std::size_t k) const;
+    std::uint32_t skin(std::size_t k) const;   // fila en Tabla_skin, o ID_INVALIDO si no tiene
 
     // Cambia el tinte de todas las entradas de un nodo (recorre la tabla: no usar cada frame)
     void tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c);
 
-    // Duplica las entradas de 'origen' para 'destino' (lo usa clonar)
-    void copiar_nodo(std::uint32_t origen, std::uint32_t destino);
+    // Duplica las entradas de 'origen' para 'destino' (lo usa clonar).
+    // 'traducir_skin' recibe la fila de skin de cada entrada copiada y devuelve la fila
+    // que debe usar la copia (ID_INVALIDO se traduce a ID_INVALIDO).
+    void copiar_nodo(std::uint32_t origen, std::uint32_t destino,
+                     const std::function<std::uint32_t(std::uint32_t)>& traducir_skin);
 
   private:
-    std::vector<std::uint32_t>        m_nodo;
-    std::vector<Malla>                m_malla;
-    std::vector<Material>             m_material;
+    std::vector<std::uint32_t> m_nodo;
+    std::vector<Malla> m_malla;
+    std::vector<Material> m_material;
     std::vector<Mate::Color> m_tinte;
+    std::vector<std::uint32_t> m_skin;
+};
+
+// ---------------------------------------------------------------
+// Tabla de skins: una fila por INSTANCIA animada con esqueleto.
+// Cada fila guarda el esqueleto (datos compartidos), el mapeo de nodos
+// de esa copia y la paleta de huesos ya calculada para el frame.
+//
+// Reglas que esta clase garantiza:
+//   1. Las tres columnas tienen siempre el mismo largo.
+//   2. Solo 'agregar' crea filas.
+// ---------------------------------------------------------------
+class Tabla_skin
+{
+  public:
+    // Devuelve el índice de la fila nueva.
+    std::uint32_t agregar(Esqueleto esqueleto, std::vector<Modelo> nodos);
+
+    std::size_t cantidad() const { return m_esqueleto.size(); }
+
+    Esqueleto                   esqueleto(std::uint32_t i) const;
+    const std::vector<Modelo>&  nodos(std::uint32_t i) const;
+    const std::vector<Matriz4>& paleta(std::uint32_t i) const;
+
+    // Recalcula la paleta de TODAS las filas. Va después de actualizar_matrices().
+    void actualizar_paletas(const class Escena& escena, const class Gestor& gestor);
+
+  private:
+    std::vector<Esqueleto>           m_esqueleto;
+    std::vector<std::vector<Modelo>> m_nodos;
+    std::vector<std::vector<Matriz4>> m_paleta;
 };
 
 class Escena
@@ -107,14 +150,28 @@ class Escena
     Modelo crear_texto(Malla malla, Material material, Modelo padre = Modelo{});
     Modelo crear_texto_hud(Malla malla, Material material, Modelo padre = Modelo{});
 
-    // Añade una malla a un nodo que ya existe (lo usa el Importador)
-    void agregar_malla(Modelo nodo, Malla malla, Material material);
+    // 'skin' = fila de la Tabla_skin (ver crear_skin), o ID_INVALIDO si la malla no tiene esqueleto
+    void agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin = ID_INVALIDO);
+
+    // Registra una instancia con esqueleto y devuelve su fila en la Tabla_skin.
+    std::uint32_t crear_skin(Esqueleto esqueleto, std::vector<Modelo> nodos);
+
+    // Recalcula las paletas de todas las instancias con esqueleto.
+    // Llamar DESPUÉS de actualizar_matrices().
+    void actualizar_paletas(const Gestor& gestor);
+
+    const Tabla_skin& skins() const { return m_skins; }
 
     // Cambia el tinte de todas las entradas de dibujo del nodo (recorre las tablas: no usar cada frame)
     void tinturar(Modelo id, const Mate::Color& c);
 
     // Copia el nodo, sus entradas y todo su subárbol
     Modelo clonar(Modelo origen, Modelo padre = Modelo{});
+
+        // Igual que clonar, pero además devuelve en 'mapa' la correspondencia nodo original -> nodo copia
+    // (se vacía al empezar). Cada fila de skin usada por las mallas copiadas se duplica:
+    // la copia tiene su propia paleta y sus propios huesos.
+    Modelo clonar(Modelo origen, Modelo padre, Mapa_nodos& mapa);
 
     // Pasada de matrices (delega en la tabla de nodos)
     void actualizar_matrices();
@@ -133,9 +190,15 @@ class Escena
     bool visible(Modelo id) const;
 
   private:
+
+    // Copia solo nodos y transformaciones (sin entradas de dibujo) y rellena 'mapa'.
+    // 'cantidad_inicial' es el número de nodos antes de empezar a clonar.
+    Modelo clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa);
+
     Tabla_nodo nodos;
 
     Tabla_dibujo m_mallas;
     Tabla_dibujo m_textos;
     Tabla_dibujo m_textos_hud;
+    Tabla_skin m_skins;
 };

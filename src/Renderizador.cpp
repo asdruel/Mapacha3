@@ -76,10 +76,30 @@ void Renderizador::dibujar_modelo(const Escena& escena, const Gestor& gestor, co
                                   const std::array<std::array<float, 4>, 4>& vp,
                                   const Tabla_dibujo& tabla, std::uint32_t k) const
 {
-  const auto& mundo = escena.matriz(Modelo{tabla.nodo(k)});
+  const std::uint32_t fila = tabla.skin(k);
 
-  shader.enviar_m4("u_mvp", Mate::x_m_m(vp, mundo));
-  shader.enviar_m3("u_normal", Mate::obtener_m_normal(mundo));
+  // Con skin solo si la entrada tiene fila y la paleta cabe en el shader
+  const bool con_skin = (fila != ID_INVALIDO) &&
+                        !escena.skins().paleta(fila).empty() &&
+                        escena.skins().paleta(fila).size() <= MAX_HUESOS;
+
+  if (con_skin)
+  {
+    // La paleta ya está en espacio mundo: no se multiplica por la matriz de la malla
+    const auto& paleta = escena.skins().paleta(fila);
+
+    shader.enviar_int("u_skinning", 1);
+    shader.enviar_m4_arreglo("u_huesos", paleta.data(), paleta.size());
+    shader.enviar_m4("u_mvp", vp);
+  }
+  else
+  {
+    const auto& mundo = escena.matriz(Modelo{tabla.nodo(k)});
+
+    shader.enviar_int("u_skinning", 0);
+    shader.enviar_m4("u_mvp", Mate::x_m_m(vp, mundo));
+    shader.enviar_m3("u_normal", Mate::obtener_m_normal(mundo));
+  }
 
   aplicar_material(gestor.obtener_material(tabla.material(k)), tabla.tinte(k), shader, gestor);
   gestor.obtener_malla(tabla.malla(k)).dibujar();
