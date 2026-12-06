@@ -165,11 +165,11 @@ int main()
 
     // --- 100 zorros: el original más 99 clones, cada uno con su Reproductor ---
     std::vector<Reproductor> reproductores_zorros;
-    const int lado_zorros = 10;
+    const int lado_zorro = 3;
 
-    for (int i = 0; i < lado_zorros; i++)
+    for (int i = 0; i < lado_zorro; i++)
     {
-      for (int j = 0; j < lado_zorros; j++)
+      for (int j = 0; j < lado_zorro; j++)
       {
         //const bool es_original = (i == 0 && j == 0);
         //Modelo_importado instancia = es_original ? zorro : Importador::clonar_modelo(zorro, escena);
@@ -179,28 +179,49 @@ int main()
         escena.posicionar(instancia.raiz, {60.0f + i * 6.0f, 0.0f, -5.0f - j * 6.0f});
 
         Reproductor r(instancia.animaciones[(i + j) % 3], instancia.nodos);
-        r.definir_tiempo(0.13f * static_cast<float>(i * lado_zorros + j));
+        r.definir_tiempo(0.13f * static_cast<float>(i * lado_zorro + j));
         r.definir_velocidad(0.8f + 0.04f * static_cast<float>(j));
         reproductores_zorros.push_back(std::move(r));
       }
     }
+    //-------------------------------------------------------------------------------
+
+    // --- InterpolationTest: prueba de interpolaciones ---
+    Modelo_importado interp = Importador::cargar_gltf_completo("../Models/InterpolationTest/glTF/InterpolationTest.gltf", gestor, escena);
+    escena.posicionar(interp.raiz, {-10.0f, 3.0f, -10.0f});
+
+    std::vector<Reproductor> reproductores_interp;
+    for (const Animacion id : interp.animaciones)
+    {
+      const Clip_animacion& clip = gestor.obtener_animacion(id);
+      std::printf("clip %u: '%s' duracion=%.2f canales=%zu\n",
+                  id.valor, clip.nombre.c_str(), clip.duracion, clip.canales.size());
+
+      for (const Canal_animacion& c : clip.canales)
+        std::printf("    nodo_local=%u propiedad=%d modo=%d keyframes=%zu\n",
+                    c.nodo_local, static_cast<int>(c.propiedad), static_cast<int>(c.modo), c.tiempos.size());
+    }
+
+    for (const Animacion id : interp.animaciones)
+      reproductores_interp.emplace_back(id, interp.nodos);
 
 
-    std::printf("filas de skin: %zu\n", escena.skins().cantidad());
 
 
 
+    
+    //-------------------------------------------------------------------------------
     // --- 400 esferas ---
-    const int lado2 = 20;
+    const int lado_esfera = 10;
     Malla malla_prueba = Forma::crear_elipse_smooth(0.5f, 0.5f, 0.5f, 16, 8, gestor);
 
-    for (int i = 0; i < lado2; i++)
+    for (int i = 0; i < lado_esfera; i++)
     {
-      for (int j = 0; j < lado2; j++)
+      for (int j = 0; j < lado_esfera; j++)
       {
         Modelo m = escena.crear_modelo(malla_prueba);
         escena.posicionar(m, {i * 2.0f, 5.0f, -20.0f - j * 2.0f});
-        escena.tinturar(m, {i / (float)lado2, j / (float)lado2, 0.5f, 1.0f});
+        escena.tinturar(m, {i / (float)lado_esfera, j / (float)lado_esfera, 0.5f, 1.0f});
       }
     }
 
@@ -208,10 +229,10 @@ int main()
     Modelo link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
     escena.escalar(link, {0.2f, 0.2f, 0.2f});
 
-    const int lado = 10;
-    for (int i = 0; i < lado; i++)
+    const int lado_link = 5;
+    for (int i = 0; i < lado_link; i++)
     {
-      for (int j = 0; j < lado; j++)
+      for (int j = 0; j < lado_link; j++)
       {
         Modelo copia = (i == 0 && j == 0) ? link : escena.clonar(link);
         escena.posicionar(copia, {i * 6.0f, 0.0f, -20.0f - j * 6.0f});
@@ -312,6 +333,13 @@ int main()
       reproductor_zorro.actualizar(dt, escena, gestor);
       
       for (Reproductor& r : reproductores_zorros) r.actualizar(dt, escena, gestor);
+
+      for (Reproductor& r : reproductores_interp)
+      {
+        r.actualizar(dt, escena, gestor);
+        r.definir_velocidad(0.25f);
+      }
+        
 
 
 

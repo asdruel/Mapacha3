@@ -1128,7 +1128,6 @@ namespace
               break;
             case cgltf_interpolation_type_cubic_spline:
               modo = Interpolacion::SPLINE_CUBICA;
-              avisos.agregar("Interpolacion CUBICSPLINE aun no soportada (se usa lineal entre los valores)", donde_canal);
               break;
             default:
               modo = Interpolacion::LINEAL;

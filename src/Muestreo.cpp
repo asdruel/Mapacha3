@@ -15,6 +15,34 @@ namespace
 
   Mate::Trio a_trio(const float* v)   { return { v[0], v[1], v[2] }; }
   Mate::Cuate a_cuate(const float* v) { return { v[0], v[1], v[2], v[3] }; }
+
+  // Tangente de entrada (a) o de salida (b) del keyframe k, con 'n' componentes.
+  // Con SPLINE_CUBICA cada keyframe ocupa 3*n floats: [tan_entrada, valor, tan_salida].
+  const float* tangente_entrada(const Canal_animacion& c, std::size_t k, std::size_t n)
+  {
+    return &c.valores[(k * 3 + 0) * n];
+  }
+
+  const float* tangente_salida(const Canal_animacion& c, std::size_t k, std::size_t n)
+  {
+    return &c.valores[(k * 3 + 2) * n];
+  }
+
+  // Spline cúbica de Hermite (spec glTF) para un componente.
+  //   v0, v1: valores de los dos keyframes
+  //   b0: tangente de salida del primero; a1: tangente de entrada del segundo
+  //   dt: duración del intervalo; f: posición dentro del intervalo (0..1)
+  // Las tangentes se multiplican por dt.
+  float hermite(float v0, float b0, float v1, float a1, float dt, float f)
+  {
+    const float f2 = f * f;
+    const float f3 = f2 * f;
+
+    return (2.0f * f3 - 3.0f * f2 + 1.0f) * v0
+         + dt * (f3 - 2.0f * f2 + f) * b0
+         + (-2.0f * f3 + 3.0f * f2) * v1
+         + dt * (f3 - f2) * a1;
+  }
 }
 
 namespace Muestreo
@@ -52,10 +80,20 @@ namespace Muestreo
 
     if (canal.modo == Interpolacion::ESCALON) return a;
 
-    // LINEAL. SPLINE_CUBICA usa por ahora el valor central con interpolación lineal.
     const float dt = canal.tiempos[k + 1] - canal.tiempos[k];
     const float f  = (dt > 0.0f) ? (t - canal.tiempos[k]) / dt : 0.0f;
 
+    if (canal.modo == Interpolacion::SPLINE_CUBICA)
+    {
+      const float* b0 = tangente_salida(canal, k, 3);
+      const float* a1 = tangente_entrada(canal, k + 1, 3);
+
+      return { hermite(a.x, b0[0], b.x, a1[0], dt, f),
+               hermite(a.y, b0[1], b.y, a1[1], dt, f),
+               hermite(a.z, b0[2], b.z, a1[2], dt, f) };
+    }
+
+    // LINEAL
     return { a.x + (b.x - a.x) * f,
              a.y + (b.y - a.y) * f,
              a.z + (b.z - a.z) * f };
@@ -77,6 +115,18 @@ namespace Muestreo
 
     const float dt = canal.tiempos[k + 1] - canal.tiempos[k];
     const float f  = (dt > 0.0f) ? (t - canal.tiempos[k]) / dt : 0.0f;
+
+    if (canal.modo == Interpolacion::SPLINE_CUBICA)
+    {
+      const float* b0 = tangente_salida(canal, k, 4);
+      const float* a1 = tangente_entrada(canal, k + 1, 4);
+
+      // Misma fórmula en los 4 componentes y se normaliza el resultado (no se usa slerp)
+      return Mate::normalizar_q({ hermite(a.x, b0[0], b.x, a1[0], dt, f),
+                                  hermite(a.y, b0[1], b.y, a1[1], dt, f),
+                                  hermite(a.z, b0[2], b.z, a1[2], dt, f),
+                                  hermite(a.w, b0[3], b.w, a1[3], dt, f) });
+    }
 
     return Mate::slerp(a, b, f);
   }
