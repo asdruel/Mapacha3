@@ -7,8 +7,7 @@
 #include "Datos_material.h"
 #include "Textura_openGL.h"
 #include <Malla_openGL.h>
-#include "Clip_animacion.h"
-#include "Datos_esqueleto.h"
+#include "Animacion.h"
 
 class Gestor
 {

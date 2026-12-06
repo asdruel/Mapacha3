@@ -15,9 +15,7 @@
 #include <Gestor.h>
 #include <Escena.h>
 #include <Renderizador.h>
-#include <Clip_animacion.h>
-#include <Muestreo.h>
-#include <Reproductor.h>
+#include <Animacion.h>
 #include <cmath>
 
 static int pantalla_x = 1200;

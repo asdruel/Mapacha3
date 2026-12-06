@@ -4,7 +4,7 @@
 #include <Escena.h>
 #include <Gestor.h>
 #include <Datos_material.h>
-#include <Clip_animacion.h>
+#include <Animacion.h>
 #include <Matematica.h>
 #include <Id.h>
 
