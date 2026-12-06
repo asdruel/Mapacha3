@@ -8,10 +8,10 @@ class Gestor;
 class Shader_openGL;
 class Datos_material;
 
-class Renderizador
+class Renderizador_openGL
 {
   public:
-    Renderizador();
+    Renderizador_openGL();
 
     void dibujar(const Escena& escena, const Gestor& gestor,
                  const Shader_openGL& shader, const Shader_openGL& shader_texto,

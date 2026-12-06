@@ -1,4 +1,4 @@
-#include <Renderizador.h>
+#include <Renderizador_openGL.h>
 
 #include <lib/glad/glad.h>
 #include <Datos_material.h>
@@ -7,13 +7,13 @@
 #include <Shader_openGL.h>
 #include <algorithm>
 
-Renderizador::Renderizador()
+Renderizador_openGL::Renderizador_openGL()
 {
   glEnable(GL_DEPTH_TEST);
   glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
 }
 
-void Renderizador::dibujar(const Escena& escena, const Gestor& gestor,
+void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
                            const Shader_openGL& shader, const Shader_openGL& shader_texto,
                            const std::array<std::array<float, 4>, 4>& vp,
                            float ancho, float alto)
@@ -72,7 +72,7 @@ void Renderizador::dibujar(const Escena& escena, const Gestor& gestor,
   glDisable(GL_BLEND);
 }
 
-void Renderizador::dibujar_modelo(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader,
+void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader,
                                   const std::array<std::array<float, 4>, 4>& vp,
                                   const Tabla_dibujo& tabla, std::uint32_t k) const
 {
@@ -105,7 +105,7 @@ void Renderizador::dibujar_modelo(const Escena& escena, const Gestor& gestor, co
   gestor.obtener_malla(tabla.malla(k)).dibujar();
 }
 
-void Renderizador::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
+void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
                                   const Tabla_dibujo& tabla,
                                   const std::array<std::array<float, 4>, 4>& matriz) const
 {
@@ -128,7 +128,7 @@ void Renderizador::dibujar_textos(const Escena& escena, const Gestor& gestor, co
   }
 }
 
-void Renderizador::aplicar_material(const Datos_material& m, const Mate::Color& tinte,
+void Renderizador_openGL::aplicar_material(const Datos_material& m, const Mate::Color& tinte,
                                     const Shader_openGL& shader, const Gestor& gestor) const
 {
   const auto& c = m.obtener_color();

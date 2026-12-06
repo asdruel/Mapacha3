@@ -14,7 +14,7 @@
 #include <Importador.h>
 #include <Gestor.h>
 #include <Escena.h>
-#include <Renderizador.h>
+#include <Renderizador_openGL.h>
 #include <Animacion.h>
 #include <cmath>
 
@@ -88,7 +88,7 @@ int main()
     Shader_openGL shader_texto("shaders/texto.glsl");
     Gestor gestor;
     Escena escena;
-    Renderizador renderizador;
+    Renderizador_openGL renderizador;
     Camara camara;
 
     shader.activar();

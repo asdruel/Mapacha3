@@ -860,11 +860,9 @@ namespace
       }
 
       // --- Subir a la GPU ---
-      Malla resultado;
+            Malla resultado;
       try
       {
-        while (glGetError() != GL_NO_ERROR) {}   // limpia errores viejos que no son de esta malla
-        
         Formulario_malla formulario;
         if (con_skin) formulario.atributos = { 3, 3, 2, 4, 4 };   // pos, normal, uv, joints, pesos
         resultado = gestor.crear_malla(vertices, indices, formulario);
@@ -873,11 +871,6 @@ namespace
       {
         fallar(donde, std::string("no se pudo crear la malla en la GPU: ") + e.what());
       }
-
-      const GLenum error_gl = glGetError();
-      if (error_gl != GL_NO_ERROR)
-        avisos.agregar("OpenGL reporto un error al crear una malla",
-                       donde + " (codigo 0x" + [&]{ char b[16]; std::snprintf(b, sizeof(b), "%X", error_gl); return std::string(b); }() + ")");
 
       n_triangulos += indices.size() / 3;
       cache_mallas[&prim] = resultado;
