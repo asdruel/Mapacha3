@@ -88,9 +88,32 @@ int main()
 
     Modelo ancla_camara = escena.crear_nodo();
 
+    Textura gato_imagen = gestor.crear_textura("imagenes/gato.jpg");
+    Datos_material datos_gato;
+    datos_gato.agregar_textura_color(gato_imagen);
+    Material gato_material = gestor.crear_material(datos_gato);
+
+    Malla rectangulo = Forma::crear_cubo(1.0f, gestor);
+    Modelo gato = escena.crear_modelo(rectangulo, Modelo{}, gato_material);
+
+    escena.posicionar(gato, {0.0f, 0.0f, -18.0f});
+    escena.escalar(gato, 2.0f);
+
+    Textura shrek_imagen = gestor.crear_textura("imagenes/shrek.png");
+    Datos_material datos_shrek;
+    datos_shrek.definir_alfa(Modo_alfa::MEZCLA);  
+    datos_shrek.agregar_textura_color(shrek_imagen);
+    Material shrek_material = gestor.crear_material(datos_shrek);
+
+    Malla cuadrado = Forma::crear_cuadrado(5.0f, gestor);
+    Modelo shrek = escena.crear_modelo(cuadrado, Modelo{}, shrek_material);
+
+    escena.posicionar(shrek, {0.0f, 0.0f, -15.0f});
+
+
     // --- Elipses ---
-    Malla id_elipse_smooth = Forma::crear_elipse_smooth(3.0f, 1.0f, 1.0f, 32, 16, gestor);
-    Malla id_elipse_flat   = Forma::crear_elipse_flat(3.0f, 1.0f, 1.0f, 32, 16, gestor);
+    Malla id_elipse_smooth = Forma::crear_elipsoide_smooth(3.0f, 1.0f, 1.0f, 32, 16, gestor);
+    Malla id_elipse_flat   = Forma::crear_elipsoide_flat(3.0f, 1.0f, 1.0f, 32, 16, gestor);
 
     Modelo elipse_smooth = escena.crear_modelo(id_elipse_smooth);
     escena.posicionar(elipse_smooth, {-5.0f, 0.0f, -5.0f});
@@ -106,7 +129,7 @@ int main()
     datos_madera.agregar_textura_color(madera);
     Material material_madera = gestor.crear_material(datos_madera);
 
-    Modelo elipse_textura = escena.crear_modelo(id_elipse_flat, Modelo{}, material_madera);
+    Modelo elipse_textura = escena.crear_modelo(id_elipse_smooth, Modelo{}, material_madera);
     escena.posicionar(elipse_textura, {0.0f, 0.0f, -10.0f});
 
     // --- Jerarquía: nucleo -> torso -> brazos ---
@@ -123,20 +146,9 @@ int main()
     escena.posicionar(brazo2, {-8, 0, 0});
 
     // --- Cuervo ---
-    Modelo cuervo = Importador::cargar_gltf("modelos/crow/scene.gltf", gestor, escena);
-    escena.escalar(cuervo, {0.2f, 0.2f, 0.2f});
+    Modelo cuervo = Importador::cargar_gltf("modelos/scroll/scene.gltf", gestor, escena);
+    escena.escalar(cuervo, 0.02f);
     escena.posicionar(cuervo, {-20, 0, 0});
-
-
-
-        // --- Cubo animado ---
-    auto cubo = Importador::cargar_gltf_completo("../Models/AnimatedCube/glTF/AnimatedCube.gltf", gestor, escena);
-    escena.posicionar(cubo.raiz, {0.0f, 2.0f, -3.0f});
-
-    Reproductor reproductor_cubo(cubo.animaciones[0], cubo.nodos);
-
-    reproductor_cubo.definir_velocidad(0.25f);
-    reproductor_cubo.definir_bucle(false);
 
         // --- BoxAnimated ---
     auto caja = Importador::cargar_gltf_completo("../Models/BoxAnimated/glTF/BoxAnimated.gltf", gestor, escena);
@@ -197,14 +209,14 @@ int main()
     //-------------------------------------------------------------------------------
     // --- 400 esferas ---
     const int lado_esfera = 10;
-    Malla malla_prueba = Forma::crear_elipse_smooth(0.5f, 0.5f, 0.5f, 16, 8, gestor);
+    Malla malla_prueba = Forma::crear_elipsoide_smooth(0.5f, 0.5f, 0.5f, 16, 8, gestor);
 
     for (int i = 0; i < lado_esfera; i++)
     {
       for (int j = 0; j < lado_esfera; j++)
       {
         Modelo m = escena.crear_modelo(malla_prueba);
-        escena.posicionar(m, {i * 2.0f, 5.0f, -20.0f - j * 2.0f});
+        escena.posicionar(m, {i * 2.0f, 5.0f, -40.0f - j * 2.0f});
         escena.tinturar(m, {i / (float)lado_esfera, j / (float)lado_esfera, 0.5f, 1.0f});
       }
     }
@@ -219,7 +231,7 @@ int main()
       for (int j = 0; j < lado_link; j++)
       {
         Modelo copia = (i == 0 && j == 0) ? link : escena.clonar(link);
-        escena.posicionar(copia, {i * 6.0f, 0.0f, -20.0f - j * 6.0f});
+        escena.posicionar(copia, {i * 6.0f, 0.0f, -40.0f - j * 6.0f});
       }
     }
 
@@ -245,7 +257,12 @@ int main()
     // ----- Audio ------
 
     Motor_audio audio;
-    audio.reproducir_archivo("audio/azul.wav");
+    Sonido sonido_prueba = audio.cargar("audio/house.mp3");
+
+    Voz voz_prueba = audio.crear_voz(sonido_prueba);
+    audio.definir_volumen(voz_prueba, 0.5f);
+    audio.reproducir(voz_prueba);
+    audio.definir_bucle(voz_prueba, true);
 
     //------------------------------------------------------------------
     double tiempo_anterior = glfwGetTime();
@@ -308,22 +325,15 @@ int main()
 
       auto vp = Mate::x_m_m(camara.obtener_proyeccion(aspecto), camara.obtener_vista());
 
-      // Animaciones
+      // Movimientos
       escena.rotar(elipse_flat, {1.0f, 1.0f, 0.0f}, dt * 0.5f);
       escena.rotar(nucleo, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
       escena.rotar(torso, {0.0f, 1.0f, 0.0f}, dt * 0.5f);
-
-      //Animaciones
-      reproductor_caja.actualizar(dt, escena, gestor);
-      reproductor_cubo.actualizar(dt, escena, gestor);
-
-      reproductor_zorro.actualizar(dt, escena, gestor);
 
       if (glfwGetKey(ventana, GLFW_KEY_Z) == GLFW_PRESS)
       {
         escena.rotar(robot.raiz, {0.0f, 1.0f, 0.0f}, dt * 1.0f);
       }
-
       if (glfwGetKey(ventana, GLFW_KEY_X) == GLFW_PRESS)
       {
         escena.rotar(robot.raiz, {0.0f, 1.0f, 0.0f}, dt * - 1.0f);
@@ -332,21 +342,17 @@ int main()
       escena.posicionar(ancla_camara, camara.obtener_pos());
       escena.orientar(ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, camara.obtener_giro().y));
 
+      // Animaciones
+      reproductor_caja.actualizar(dt, escena, gestor);
+      reproductor_zorro.actualizar(dt, escena, gestor);
       reproductor_robot.actualizar(dt, escena, gestor);
-      
-      
       for (Reproductor& r : reproductores_zorros) r.actualizar(dt, escena, gestor);
-
-      for (Reproductor& r : reproductores_interp)
-      {
-        r.actualizar(dt, escena, gestor);
-      }
+      for (Reproductor& r : reproductores_interp) r.actualizar(dt, escena, gestor);
 
       // Pasada de matrices y dibujo
       escena.actualizar_matrices();
       escena.actualizar_paletas(gestor);
-      renderizador.dibujar(escena, gestor, shader, shader_texto, vp,
-                           static_cast<float>(pantalla_x), static_cast<float>(pantalla_y));
+      renderizador.dibujar(escena, gestor, shader, shader_texto, vp, static_cast<float>(pantalla_x), static_cast<float>(pantalla_y));
 
       glfwSwapBuffers(ventana);
     }

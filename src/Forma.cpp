@@ -1,121 +1,133 @@
 #include <Forma.h>
 #include <cmath>
+#include <stdexcept>
 
 // Formato de cada vértice (8 floats): [px py pz  nx ny nz  u v]
 // Es el mismo que usa Malla_openGL.
+// Convención de UV: v = 0 es la fila de ARRIBA de la imagen (igual que glTF y la carga de texturas del motor).
 
 namespace Forma
 {
-  // SMOOTH: 8 vértices compartidos. La normal de cada esquina apunta en diagonal.
-  void crear_cubo_smooth(float s, std::vector<float>& vertices, std::vector<unsigned int>& indices)
+  Malla crear_rectangulo(float ancho, float alto, Gestor& gestor)
   {
-    // Signos de cada esquina, en el mismo orden 0..7 de tu cubo original
-    const float sg[8][3] =
+    const float x = ancho * 0.5f;
+    const float y = alto * 0.5f;
+
+    const std::vector<float> vertices =
     {
-      {-1,-1,-1}, { 1,-1,-1}, { 1, 1,-1}, {-1, 1,-1},
-      {-1,-1, 1}, { 1,-1, 1}, { 1, 1, 1}, {-1, 1, 1}
+      -x, -y, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 1.0f,
+       x, -y, 0.0f,   0.0f, 0.0f, 1.0f,   1.0f, 1.0f,
+       x,  y, 0.0f,   0.0f, 0.0f, 1.0f,   1.0f, 0.0f,
+      -x,  y, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f
     };
 
-    const float n = 0.57735027f;   // 1/raíz(3): normaliza (±1, ±1, ±1)
+    const std::vector<unsigned int> indices = { 0, 1, 2,   0, 2, 3 };
 
-    std::vector<float> v;
-    for (int i = 0; i < 8; i++)
+    return gestor.crear_malla(vertices, indices);
+  }
+
+  // Abanico de triángulos: un vértice en el centro y 'sectores' vértices en el borde.
+  Malla crear_elipse(float rx, float ry, int sectores, Gestor& gestor)
+  {
+    if (sectores < 3)
+      throw std::runtime_error("Forma::crear_elipse: 'sectores' debe ser al menos 3");
+
+    std::vector<float> vertices;
+    std::vector<unsigned int> indices;
+
+    // Centro (índice 0)
+    vertices.insert(vertices.end(), { 0.0f, 0.0f, 0.0f,   0.0f, 0.0f, 1.0f,   0.5f, 0.5f });
+
+    // Borde (índices 1..sectores)
+    for (int i = 0; i < sectores; i++)
     {
-      v.push_back(sg[i][0] * s);            // posición
-      v.push_back(sg[i][1] * s);
-      v.push_back(sg[i][2] * s);
+      const float theta = 2.0f * Mate::PI * i / sectores;
+      const float c = std::cos(theta);
+      const float s = std::sin(theta);
 
-      v.push_back(sg[i][0] * n);            // normal
-      v.push_back(sg[i][1] * n);
-      v.push_back(sg[i][2] * n);
-
-      v.push_back(sg[i][0] > 0 ? 1.0f : 0.0f);   // uv provisional
-      v.push_back(sg[i][1] > 0 ? 1.0f : 0.0f);
+      vertices.insert(vertices.end(), { rx * c, ry * s, 0.0f,   0.0f, 0.0f, 1.0f,   0.5f + 0.5f * c, 0.5f - 0.5f * s });
     }
 
-    std::vector<unsigned int> idx =
+    for (int i = 0; i < sectores; i++)
     {
-      4, 5, 6,   4, 6, 7,   // Frontal (+Z)
-      1, 0, 3,   1, 3, 2,   // Trasera (-Z)
-      0, 1, 5,   0, 5, 4,   // Superior (-Y)
-      7, 6, 2,   7, 2, 3,   // Inferior (+Y)
-      5, 1, 2,   5, 2, 6,   // Derecha (+X)
-      0, 4, 7,   0, 7, 3    // Izquierda (-X)
-    };
+      const unsigned int actual    = 1 + i;
+      const unsigned int siguiente = 1 + (i + 1) % sectores;
+      indices.insert(indices.end(), { 0u, actual, siguiente });
+    }
 
-    vertices = v;
-    indices = idx;
+    return gestor.crear_malla(vertices, indices);
   }
 
   // FLAT: 24 vértices (4 por cara). Cada cara tiene su propia normal y su UV completo.
-  void crear_cubo_flat(float s, std::vector<float>& vertices, std::vector<unsigned int>& indices)
+  Malla crear_ortoedro(float ancho, float alto, float profundidad, Gestor& gestor)
   {
-    // Normal de cada cara: Frontal, Trasera, Superior, Inferior, Derecha, Izquierda
-    const float normales[6][3] = {
+    const float hx = ancho * 0.5f;
+    const float hy = alto * 0.5f;
+    const float hz = profundidad * 0.5f;
+
+    // Normal de cada cara: +Z, -Z, -Y, +Y, +X, -X
+    const float normales[6][3] =
+    {
       { 0, 0, 1}, { 0, 0,-1}, { 0,-1, 0}, { 0, 1, 0}, { 1, 0, 0}, {-1, 0, 0}
     };
 
-    // 4 esquinas por cara (signos), en el orden que respeta tu sentido de giro
+    // 4 esquinas por cara (signos), en el orden que respeta el sentido de giro
     const float esquinas[6][4][3] =
     {
-      {{-1,-1, 1}, { 1,-1, 1}, { 1, 1, 1}, {-1, 1, 1}},   // Frontal
-      {{ 1,-1,-1}, {-1,-1,-1}, {-1, 1,-1}, { 1, 1,-1}},   // Trasera
-      {{-1,-1,-1}, { 1,-1,-1}, { 1,-1, 1}, {-1,-1, 1}},   // Superior
-      {{-1, 1, 1}, { 1, 1, 1}, { 1, 1,-1}, {-1, 1,-1}},   // Inferior
-      {{ 1,-1, 1}, { 1,-1,-1}, { 1, 1,-1}, { 1, 1, 1}},   // Derecha
-      {{-1,-1,-1}, {-1,-1, 1}, {-1, 1, 1}, {-1, 1,-1}}    // Izquierda
+      {{-1,-1, 1}, { 1,-1, 1}, { 1, 1, 1}, {-1, 1, 1}},   // +Z (frontal)
+      {{ 1,-1,-1}, {-1,-1,-1}, {-1, 1,-1}, { 1, 1,-1}},   // -Z (trasera)
+      {{-1,-1,-1}, { 1,-1,-1}, { 1,-1, 1}, {-1,-1, 1}},   // -Y (abajo)
+      {{-1, 1, 1}, { 1, 1, 1}, { 1, 1,-1}, {-1, 1,-1}},   // +Y (arriba)
+      {{ 1,-1, 1}, { 1,-1,-1}, { 1, 1,-1}, { 1, 1, 1}},   // +X (derecha)
+      {{-1,-1,-1}, {-1,-1, 1}, {-1, 1, 1}, {-1, 1,-1}}    // -X (izquierda)
     };
 
-    // UV de las 4 esquinas de cada cara: la imagen completa en cada cara
-    const float uvs[4][2] = { {0,0}, {1,0}, {1,1}, {0,1} };
+    // UV de las 4 esquinas de cada cara: la imagen completa en cada cara (v = 0 arriba)
+    const float uvs[4][2] = { {0,1}, {1,1}, {1,0}, {0,0} };
 
-    std::vector<float> v;
-    std::vector<unsigned int> idx;
+    std::vector<float> vertices;
+    std::vector<unsigned int> indices;
 
     for (int f = 0; f < 6; f++)
     {
       for (int k = 0; k < 4; k++)
       {
         // posición
-        v.push_back(esquinas[f][k][0] * s);
-        v.push_back(esquinas[f][k][1] * s);
-        v.push_back(esquinas[f][k][2] * s);
+        vertices.push_back(esquinas[f][k][0] * hx);
+        vertices.push_back(esquinas[f][k][1] * hy);
+        vertices.push_back(esquinas[f][k][2] * hz);
 
         // normal
-        v.push_back(normales[f][0]);
-        v.push_back(normales[f][1]);
-        v.push_back(normales[f][2]);
+        vertices.push_back(normales[f][0]);
+        vertices.push_back(normales[f][1]);
+        vertices.push_back(normales[f][2]);
 
         // uv
-        v.push_back(uvs[k][0]);
-        v.push_back(uvs[k][1]);
+        vertices.push_back(uvs[k][0]);
+        vertices.push_back(uvs[k][1]);
       }
 
-      unsigned int base = f * 4;
-      idx.push_back(base);     idx.push_back(base + 1); idx.push_back(base + 2);
-      idx.push_back(base);     idx.push_back(base + 2); idx.push_back(base + 3);
+      const unsigned int base = f * 4;
+      indices.insert(indices.end(), { base, base + 1, base + 2,   base, base + 2, base + 3 });
     }
 
-    vertices = v;
-    indices = idx;
+    return gestor.crear_malla(vertices, indices);
   }
 
   // SMOOTH: vértices compartidos, normal suave en cada vértice.
   // Con rx = ry = rz queda una esfera.
-  Malla crear_elipse_smooth(float rx, float ry, float rz, int sectores, int anillos, Gestor& gestor)
+  Malla crear_elipsoide_smooth(float rx, float ry, float rz, int sectores, int anillos, Gestor& gestor)
   {
-    std::vector<float> vertices; 
+    std::vector<float> vertices;
     std::vector<unsigned int> indices;
-
-    const float PI_F = 3.14159265f;
 
     for (int i = 0; i <= anillos; i++)
     {
-      float phi = PI_F * i / anillos;                  // 0 = polo superior, PI = polo inferior
+      float phi = Mate::PI * i / anillos;                  // 0 = polo superior, PI = polo inferior
 
       for (int j = 0; j <= sectores; j++)
       {
-        float theta = 2.0f * PI_F * j / sectores;
+        float theta = 2.0f * Mate::PI * j / sectores;
 
         float x = rx * std::sin(phi) * std::cos(theta);
         float y = ry * std::cos(phi);
@@ -163,12 +175,10 @@ namespace Forma
   }
 
   // FLAT: cada triángulo tiene sus 3 vértices propios y la normal de su cara.
-  Malla crear_elipse_flat(float rx, float ry, float rz, int sectores, int anillos, Gestor& gestor)
+  Malla crear_elipsoide_flat(float rx, float ry, float rz, int sectores, int anillos, Gestor& gestor)
   {
-    std::vector<float> vertices; 
+    std::vector<float> vertices;
     std::vector<unsigned int> indices;
-
-    const float PI_F = 3.14159265f;
 
     // 1. La cuadrícula de puntos: posición y uv de cada uno
     std::vector<float> pos;   // x,y,z
@@ -176,11 +186,11 @@ namespace Forma
 
     for (int i = 0; i <= anillos; i++)
     {
-      float phi = PI_F * i / anillos;
+      float phi = Mate::PI * i / anillos;
 
       for (int j = 0; j <= sectores; j++)
       {
-        float theta = 2.0f * PI_F * j / sectores;
+        float theta = 2.0f * Mate::PI * j / sectores;
 
         pos.push_back(rx * std::sin(phi) * std::cos(theta));
         pos.push_back(ry * std::cos(phi));
@@ -249,6 +259,28 @@ namespace Forma
       }
     }
 
-  return gestor.crear_malla(vertices, indices);
+    return gestor.crear_malla(vertices, indices);
   }
+
+  Malla crear_cuadrado(float lado, Gestor& gestor)
+  {
+    return crear_rectangulo(lado, lado, gestor);
+  }
+
+  Malla crear_cubo(float lado, Gestor& gestor)
+  {
+    return crear_ortoedro(lado, lado, lado, gestor);
+  }
+
+  Malla crear_esfera_smooth(float radio, int sectores, int anillos, Gestor& gestor)
+  {
+    return crear_elipsoide_smooth(radio, radio, radio, sectores, anillos, gestor);
+  }
+
+  Malla crear_esfera_flat(float radio, int sectores, int anillos, Gestor& gestor)
+  {
+    return crear_elipsoide_flat(radio, radio, radio, sectores, anillos, gestor);
+  }
+
+
 }
