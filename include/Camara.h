@@ -2,7 +2,6 @@
 
 #include <GLFW/glfw3.h>
 #include <Matematica.h>
-#include <vector>
 
 class Camara 
 {
@@ -26,6 +25,9 @@ class Camara
     void girar_y_acumulado(float gy);
 
     void procesar_teclado(GLFWwindow* ventana, float deltaTime);
+
+    Mate::Trio obtener_pos() const { return pos; }
+    Mate::Trio obtener_giro() const { return giro; }
   
     // Salida
     std::array<std::array<float, 4>, 4> obtener_vista() const;

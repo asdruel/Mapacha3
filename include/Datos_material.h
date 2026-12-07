@@ -2,7 +2,6 @@
 
 #include <array>
 #include "Id.h"
-#include "Shader_openGL.h"
 #include <Matematica.h>
 
 class Gestor; 

@@ -34,10 +34,11 @@ class Tabla_nodo
     // Lectura
     std::uint32_t  padre(std::uint32_t id) const;
     const Matriz4& matriz(std::uint32_t id) const;   // matriz mundo
-    bool           visible(std::uint32_t id) const;
+    bool visible(std::uint32_t id) const;
 
     // Escritura de valores de nodos que ya existen
     void posicionar(std::uint32_t id, const Mate::Trio& p);
+    void trasladar(std::uint32_t id, const Mate::Trio& delta);
     void escalar(std::uint32_t id, const Mate::Trio& s);
     void orientar(std::uint32_t id, const Mate::Cuate& q);
     void rotar(std::uint32_t id, const std::array<float, 3>& eje, float angulo);
@@ -49,6 +50,10 @@ class Tabla_nodo
     // Pasada: calcula la matriz mundo de los nodos sucios
     void actualizar_matrices();
 
+    // Lectura (junto a padre, matriz, visible)
+    std::uint32_t primer_hijo(std::uint32_t id) const;
+    std::uint32_t siguiente_hermano(std::uint32_t id) const;
+
   private:
     std::vector<std::uint32_t> m_padre;
     std::vector<Mate::Trio>    m_pos;
@@ -57,6 +62,9 @@ class Tabla_nodo
     std::vector<Matriz4>       m_matriz;   // matriz mundo
     std::vector<std::uint8_t>  m_sucio;
     std::vector<std::uint8_t>  m_visible;
+    std::vector<std::uint32_t> m_primer_hijo;
+    std::vector<std::uint32_t> m_ultimo_hijo;        // solo sirve para añadir al final en O(1)
+    std::vector<std::uint32_t> m_siguiente_hermano;
 };
 
 // ---------------------------------------------------------------
@@ -101,6 +109,10 @@ class Tabla_dibujo
     std::vector<Material> m_material;
     std::vector<Mate::Color> m_tinte;
     std::vector<std::uint32_t> m_skin;
+
+    std::vector<std::uint32_t> m_siguiente_entrada;   // por entrada: la siguiente entrada del MISMO nodo
+    std::vector<std::uint32_t> m_primera_entrada;     // por nodo: su primera entrada
+    std::vector<std::uint32_t> m_ultima_entrada; 
 };
 
 // ---------------------------------------------------------------
@@ -177,6 +189,7 @@ class Escena
     void actualizar_matrices();
 
     void posicionar(Modelo id, const Mate::Trio& p);
+    void trasladar(Modelo id, const Mate::Trio& d);
     void escalar(Modelo id, const Mate::Trio& s);
     void escalar(Modelo id, float s);   // escala uniforme
     void orientar(Modelo id, const Mate::Cuate& q);

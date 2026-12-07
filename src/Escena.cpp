@@ -7,6 +7,7 @@
 // ===============================================================
 // Tabla_nodo
 // ===============================================================
+
 std::uint32_t Tabla_nodo::agregar(std::uint32_t p)
 {
   assert(p == ID_INVALIDO || p < m_padre.size());   // garantiza padre < hijo
@@ -19,18 +20,46 @@ std::uint32_t Tabla_nodo::agregar(std::uint32_t p)
   m_sucio.push_back(1);      // nace sucio: la primera vez hay que calcular
   m_visible.push_back(1);
 
+  m_primer_hijo.push_back(ID_INVALIDO);
+  m_ultimo_hijo.push_back(ID_INVALIDO);
+  m_siguiente_hermano.push_back(ID_INVALIDO);
+
+  const std::uint32_t id = static_cast<std::uint32_t>(m_padre.size() - 1);
+
+  // Enlaza el nodo nuevo al final de la lista de hijos de su padre
+  if (p != ID_INVALIDO)
+  {
+    if (m_ultimo_hijo[p] == ID_INVALIDO) m_primer_hijo[p] = id;                  // es su primer hijo
+    else                                 m_siguiente_hermano[m_ultimo_hijo[p]] = id;   // cuelga del último hijo
+    m_ultimo_hijo[p] = id;
+  }
+
   // Si añades una columna nueva y olvidas rellenarla aquí, esto avisa
   assert(m_pos.size() == m_padre.size() && m_giro.size() == m_padre.size() &&
          m_escala.size() == m_padre.size() && m_matriz.size() == m_padre.size() &&
-         m_sucio.size() == m_padre.size() && m_visible.size() == m_padre.size());
+         m_sucio.size() == m_padre.size() && m_visible.size() == m_padre.size() &&
+         m_primer_hijo.size() == m_padre.size() && m_ultimo_hijo.size() == m_padre.size() &&
+         m_siguiente_hermano.size() == m_padre.size());
 
-  return static_cast<std::uint32_t>(m_padre.size() - 1);
+  return id;
 }
 
 std::uint32_t Tabla_nodo::padre(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_padre[id];
+}
+
+std::uint32_t Tabla_nodo::primer_hijo(std::uint32_t id) const
+{
+  assert(id < m_padre.size());
+  return m_primer_hijo[id];
+}
+
+std::uint32_t Tabla_nodo::siguiente_hermano(std::uint32_t id) const
+{
+  assert(id < m_padre.size());
+  return m_siguiente_hermano[id];
 }
 
 const Matriz4& Tabla_nodo::matriz(std::uint32_t id) const
@@ -49,6 +78,16 @@ void Tabla_nodo::posicionar(std::uint32_t id, const Mate::Trio& p)
 {
   assert(id < m_padre.size());
   m_pos[id] = p;
+  m_sucio[id] = 1;
+}
+
+void Tabla_nodo::trasladar(std::uint32_t id, const Mate::Trio& delta)
+{
+  assert(id < m_padre.size());
+  
+  m_pos[id].x += delta.x;
+  m_pos[id].y += delta.y;
+  m_pos[id].z += delta.z;
   m_sucio[id] = 1;
 }
 
@@ -120,17 +159,34 @@ void Tabla_nodo::actualizar_matrices()
 // ===============================================================
 // Tabla_dibujo
 // ===============================================================
+
 void Tabla_dibujo::agregar(std::uint32_t n, Malla m, Material mat, Mate::Color c, std::uint32_t skin)
 {
+  const std::uint32_t k = static_cast<std::uint32_t>(m_nodo.size());   // número de la entrada nueva
+
   m_nodo.push_back(n);
   m_malla.push_back(m);
   m_material.push_back(mat);
   m_tinte.push_back(c);
   m_skin.push_back(skin);
+  m_siguiente_entrada.push_back(ID_INVALIDO);   // la entrada nace sin "siguiente"
+
+  // Las columnas por nodo crecen cuando hace falta
+  if (n >= m_primera_entrada.size())
+  {
+    m_primera_entrada.resize(n + 1, ID_INVALIDO);
+    m_ultima_entrada.resize(n + 1, ID_INVALIDO);
+  }
+
+  // Enlaza la entrada nueva al final de la lista de entradas de su nodo
+  if (m_ultima_entrada[n] == ID_INVALIDO) m_primera_entrada[n] = k;               // primera entrada del nodo
+  else                                    m_siguiente_entrada[m_ultima_entrada[n]] = k;   // cuelga de la última
+  m_ultima_entrada[n] = k;
 
   // Si añades una columna nueva y olvidas rellenarla aquí, esto avisa
   assert(m_malla.size() == m_nodo.size() && m_material.size() == m_nodo.size() &&
-         m_tinte.size() == m_nodo.size() && m_skin.size() == m_nodo.size());
+         m_tinte.size() == m_nodo.size() && m_skin.size() == m_nodo.size() &&
+         m_siguiente_entrada.size() == m_nodo.size());
 }
 
 std::uint32_t Tabla_dibujo::nodo(std::size_t k) const
@@ -165,22 +221,28 @@ std::uint32_t Tabla_dibujo::skin(std::size_t k) const
 
 void Tabla_dibujo::tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c)
 {
-  for (std::size_t k = 0; k < m_nodo.size(); k++)
+  if (nodo_id >= m_primera_entrada.size()) return;   // este nodo nunca tuvo dibujos
+
+  for (std::uint32_t k = m_primera_entrada[nodo_id]; k != ID_INVALIDO; k = m_siguiente_entrada[k])
   {
-    if (m_nodo[k] == nodo_id) m_tinte[k] = c;
+    m_tinte[k] = c;
   }
 }
 
 void Tabla_dibujo::copiar_nodo(std::uint32_t origen, std::uint32_t destino,
                                const std::function<std::uint32_t(std::uint32_t)>& traducir_skin)
 {
-  const std::size_t cantidad_inicial = m_nodo.size();   // las entradas nuevas no se vuelven a visitar
+  if (origen >= m_primera_entrada.size()) return;   // el origen nunca tuvo dibujos
 
-  for (std::size_t k = 0; k < cantidad_inicial; k++)
+  // Protección: si origen == destino, las entradas nuevas se añadirían a esta misma cadena
+  const std::uint32_t tope = m_ultima_entrada[origen];
+  if (tope == ID_INVALIDO) return;   // el origen no tiene entradas
+
+  for (std::uint32_t k = m_primera_entrada[origen]; ; k = m_siguiente_entrada[k])
   {
     // Los argumentos se copian antes de entrar a agregar, así que el push_back no los invalida
-    if (m_nodo[k] == origen)
-      agregar(destino, m_malla[k], m_material[k], m_tinte[k], traducir_skin(m_skin[k]));
+    agregar(destino, m_malla[k], m_material[k], m_tinte[k], traducir_skin(m_skin[k]));
+    if (k == tope) break;
   }
 }
 
@@ -282,10 +344,13 @@ Modelo Escena::clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cant
   nodos.copiar_transformacion(copia.valor, origen.valor);
   mapa[origen.valor] = copia.valor;
 
-  // Los hijos del origen siempre tienen id mayor y existían antes de clonar
-  for (std::uint32_t i = origen.valor + 1; i < cantidad_inicial; i++)
+  // Se recorre la cadena de hijos del origen. Los nodos con id >= cantidad_inicial
+  // son copias recién creadas y no se visitan.
+  for (std::uint32_t h = nodos.primer_hijo(origen.valor);
+       h != ID_INVALIDO && h < cantidad_inicial;
+       h = nodos.siguiente_hermano(h))
   {
-    if (nodos.padre(i) == origen.valor) clonar_estructura(Modelo{ i }, copia, cantidad_inicial, mapa);
+    clonar_estructura(Modelo{ h }, copia, cantidad_inicial, mapa);
   }
   return copia;
 }
@@ -349,6 +414,7 @@ void Escena::actualizar_matrices()
 // Azúcar: delegan en Tabla_nodo, sin lógica propia
 // ===============================================================
 void Escena::posicionar(Modelo id, const Mate::Trio& t)  { nodos.posicionar(id.valor, t); }
+void Escena::trasladar(Modelo id, const Mate::Trio& t) { nodos.trasladar(id.valor, t); }
 void Escena::escalar(Modelo id, const Mate::Trio& t)     { nodos.escalar(id.valor, t); }
 void Escena::escalar(Modelo id, float s)                 { nodos.escalar(id.valor, { s, s, s }); }
 void Escena::orientar(Modelo id, const Mate::Cuate& q)   { nodos.orientar(id.valor, q); }

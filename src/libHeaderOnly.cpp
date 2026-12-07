@@ -3,3 +3,6 @@
 
 #define CGLTF_IMPLEMENTATION
 #include <lib/cgltf.h>
+
+#define MINIAUDIO_IMPLEMENTATION
+#include <lib/miniaudio.h>

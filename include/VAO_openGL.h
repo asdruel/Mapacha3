@@ -1,6 +1,5 @@
 #pragma once
 #include <lib/glad/glad.h>
-#include <vector>
 
 class VAO_openGL
 {

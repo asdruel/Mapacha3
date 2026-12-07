@@ -39,6 +39,6 @@ void main()
 
   float alfa = clamp(rango_pantalla * (distancia - 0.5) + 0.5, 0.0, 1.0);
   if (alfa < 0.01) discard;
-
-  FragColor = vec4(u_color.rgb, u_color.a * alfa);
+  
+  FragColor = vec4(pow(u_color.rgb, vec3(1.0 / 2.2)), u_color.a * alfa);
 }

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <array>
 #include <Matematica.h>
 #include <Id.h>
 

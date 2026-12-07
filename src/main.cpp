@@ -17,11 +17,11 @@
 #include <Renderizador_openGL.h>
 #include <Animacion.h>
 #include <cmath>
+#include <Audio.h>
 
 static int pantalla_x = 1200;
 static int pantalla_y = 600;
 float aspecto = static_cast<float>(pantalla_x) / static_cast<float>(pantalla_y);
-static int teclado = 0;
 static bool tamano_cambio = true;   // true al inicio: coloca el HUD la primera vez
 
 static void al_cambiar_tamano(GLFWwindow*, int ancho, int alto)
@@ -36,14 +36,6 @@ static void al_cambiar_tamano(GLFWwindow*, int ancho, int alto)
 
 static void al_pulsar_tecla(GLFWwindow*, int, int, int accion, int)
 {
-  if (accion == GLFW_PRESS)
-  {
-    teclado++;
-  }
-  else if (accion == GLFW_RELEASE && teclado > 0)
-  {
-    teclado--;
-  }
 }
 
 int main()
@@ -93,6 +85,8 @@ int main()
 
     shader.activar();
     shader.enviar_v3("u_luz_dir", Mate::normalizar({0.5f, 0.8f, 0.6f}));
+
+    Modelo ancla_camara = escena.crear_nodo();
 
     // --- Elipses ---
     Malla id_elipse_smooth = Forma::crear_elipse_smooth(3.0f, 1.0f, 1.0f, 32, 16, gestor);
@@ -159,7 +153,15 @@ int main()
     escena.posicionar(zorro.raiz, {-10.0f, 0.0f, -3.0f});
     Reproductor reproductor_zorro(zorro.animaciones[1], zorro.nodos);   // 0 = Survey, 1 = Walk, 2 = Run
 
-  
+    // --- Robot ---
+    Modelo_importado robot = Importador::cargar_gltf_completo("modelos/robot/scene.gltf", gestor, escena, ancla_camara);
+    escena.escalar(robot.raiz, 2.0f); 
+    escena.posicionar(robot.raiz, {0.0f, -2.0f, -3.0f});
+    escena.orientar(robot.raiz, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, Mate::PI));
+    Reproductor reproductor_robot(robot.animaciones[0], robot.nodos); 
+    reproductor_robot.definir_velocidad(2.0f);
+
+    std::cout << "Cantidad de animaciones del robot: " << robot.animaciones.size() << "\n";
 
     // --- 100 zorros: el original más 99 clones, cada uno con su Reproductor ---
     std::vector<Reproductor> reproductores_zorros;
@@ -190,23 +192,7 @@ int main()
 
     std::vector<Reproductor> reproductores_interp;
     for (const Animacion id : interp.animaciones)
-    {
-      const Clip_animacion& clip = gestor.obtener_animacion(id);
-      std::printf("clip %u: '%s' duracion=%.2f canales=%zu\n",
-                  id.valor, clip.nombre.c_str(), clip.duracion, clip.canales.size());
-
-      for (const Canal_animacion& c : clip.canales)
-        std::printf("    nodo_local=%u propiedad=%d modo=%d keyframes=%zu\n",
-                    c.nodo_local, static_cast<int>(c.propiedad), static_cast<int>(c.modo), c.tiempos.size());
-    }
-
-    for (const Animacion id : interp.animaciones)
       reproductores_interp.emplace_back(id, interp.nodos);
-
-
-
-
-
     
     //-------------------------------------------------------------------------------
     // --- 400 esferas ---
@@ -256,6 +242,12 @@ int main()
     std::string ultimo_fps;
 
     //----------------------------------------------------------------------------------------------
+    // ----- Audio ------
+
+    Motor_audio audio;
+    audio.reproducir_archivo("audio/azul.wav");
+
+    //------------------------------------------------------------------
     double tiempo_anterior = glfwGetTime();
 
     double crntTime = 0;
@@ -304,10 +296,7 @@ int main()
       float dt = static_cast<float>(tiempo_ahora - tiempo_anterior);
       tiempo_anterior = tiempo_ahora;
 
-      if (teclado > 0)
-      {
-        camara.procesar_teclado(ventana, dt);
-      }
+      camara.procesar_teclado(ventana, dt);
 
       // Anclaje del HUD: se reposiciona solo al cambiar el tamaño de la ventana
       if (tamano_cambio)
@@ -329,17 +318,29 @@ int main()
       reproductor_cubo.actualizar(dt, escena, gestor);
 
       reproductor_zorro.actualizar(dt, escena, gestor);
+
+      if (glfwGetKey(ventana, GLFW_KEY_Z) == GLFW_PRESS)
+      {
+        escena.rotar(robot.raiz, {0.0f, 1.0f, 0.0f}, dt * 1.0f);
+      }
+
+      if (glfwGetKey(ventana, GLFW_KEY_X) == GLFW_PRESS)
+      {
+        escena.rotar(robot.raiz, {0.0f, 1.0f, 0.0f}, dt * - 1.0f);
+      }
+
+      escena.posicionar(ancla_camara, camara.obtener_pos());
+      escena.orientar(ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, camara.obtener_giro().y));
+
+      reproductor_robot.actualizar(dt, escena, gestor);
+      
       
       for (Reproductor& r : reproductores_zorros) r.actualizar(dt, escena, gestor);
 
       for (Reproductor& r : reproductores_interp)
       {
         r.actualizar(dt, escena, gestor);
-        r.definir_velocidad(0.25f);
       }
-        
-
-
 
       // Pasada de matrices y dibujo
       escena.actualizar_matrices();
