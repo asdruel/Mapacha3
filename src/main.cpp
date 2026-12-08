@@ -282,6 +282,8 @@ int main()
     Malla malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
     Modelo texto_cursor = escena.crear_texto_hud(malla_cursor, fuente.obtener_material());
     std::string ultimo_cursor;
+
+    escena.posicionar(texto_cursor, {50.0f, 22.0f, 0.0f});
     //----------------------------------------------------------------------------------------------
     // ----- Audio ------
 
@@ -362,7 +364,6 @@ int main()
       {
         escena.posicionar(texto_fps, {10.0f, pantalla_y - 30.0f, 0.0f});
         escena.posicionar(texto_hud, {10.0f, pantalla_y - 70.0f, 0.0f});
-        escena.posicionar(texto_cursor, {50.0f, pantalla_y - 578.0f, 0.0f});
         tamano_cambio = false;
       }
 
