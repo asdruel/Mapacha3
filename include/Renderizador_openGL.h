@@ -22,10 +22,10 @@ class Renderizador_openGL
     // k = número de entrada dentro de la tabla
     void dibujar_modelo(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader,
                         const std::array<std::array<float, 4>, 4>& vp,
-                        const Tabla_dibujo& tabla, std::uint32_t k) const;
+                        const Tabla_modelo& tabla, std::uint32_t k) const;
 
     void dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
-                        const Tabla_dibujo& tabla,
+                        const Tabla_modelo& tabla,
                         const std::array<std::array<float, 4>, 4>& matriz) const;
 
     void aplicar_material(const Datos_material& material, const Mate::Color& tinte,

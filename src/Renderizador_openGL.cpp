@@ -24,7 +24,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   shader.activar();
   m_transparentes.clear();
 
-  const Tabla_dibujo& t = escena.mallas();
+  const Tabla_modelo& t = escena.mallas();
   for (std::uint32_t k = 0; k < t.cantidad(); k++)
   {
     if (!escena.visible(Modelo{t.nodo(k)})) continue;
@@ -69,7 +69,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
 
   // Formas del HUD (shader principal, sin depth). Van primero para que el texto quede encima.
   shader.activar();
-  const Tabla_dibujo& formas = escena.formas_hud();
+  const Tabla_modelo& formas = escena.formas_hud();
   for (std::uint32_t k = 0; k < formas.cantidad(); k++)
   {
     if (!escena.visible(Modelo{formas.nodo(k)})) continue;
@@ -86,7 +86,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
 
 void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader,
                                   const std::array<std::array<float, 4>, 4>& vp,
-                                  const Tabla_dibujo& tabla, std::uint32_t k) const
+                                  const Tabla_modelo& tabla, std::uint32_t k) const
 {
   const std::uint32_t fila = tabla.skin(k);
 
@@ -118,7 +118,7 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
 }
 
 void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
-                                  const Tabla_dibujo& tabla,
+                                  const Tabla_modelo& tabla,
                                   const std::array<std::array<float, 4>, 4>& matriz) const
 {
   for (std::uint32_t k = 0; k < tabla.cantidad(); k++)

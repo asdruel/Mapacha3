@@ -15,7 +15,6 @@
 #include <Gestor.h>
 #include <Escena.h>
 #include <Renderizador_openGL.h>
-#include <Animacion.h>
 #include <cmath>
 #include <Audio.h>
 
@@ -93,8 +92,6 @@ int main()
 
     Modelo ancla_camara = escena.crear_nodo();
 
-
-
     Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
 
     Datos_material datos_hud;
@@ -104,7 +101,6 @@ int main()
     Modelo panel = escena.crear_forma_hud(malla_panel, material_hud);
     escena.posicionar(panel, {170.0f, 25.0f + 10.0f, 0.0f});   // esquina inferior izquierda, con margen de 10 px
     escena.tinturar(panel, {0.0f, 0.0f, 0.5f, 1.0f});
-
 
     Datos_material datos;
     datos.definir_sin_luz(true);
@@ -136,16 +132,15 @@ int main()
 
     escena.posicionar(shrek, {0.0f, 0.0f, -15.0f});
 
-
     // --- Elipses ---
     Malla id_elipse_smooth = Forma::crear_elipsoide_smooth(3.0f, 1.0f, 1.0f, 32, 16, gestor);
     Malla id_elipse_flat   = Forma::crear_elipsoide_flat(3.0f, 1.0f, 1.0f, 32, 16, gestor);
 
-    Modelo elipse_smooth = escena.crear_modelo(id_elipse_smooth);
+    Modelo elipse_smooth = escena.crear_modelo(id_elipse_flat);
     escena.posicionar(elipse_smooth, {-5.0f, 0.0f, -5.0f});
     escena.tinturar(elipse_smooth, {1.0f, 0.0f, 0.0f, 1.0f});
 
-    Modelo elipse_flat = escena.crear_modelo(id_elipse_flat);
+    Modelo elipse_flat = escena.crear_modelo(id_elipse_smooth);
     escena.posicionar(elipse_flat, {5.0f, 0.0f, -5.0f});
     escena.tinturar(elipse_flat, {0.0f, 1.0f, 0.0f, 1.0f});
 
@@ -182,11 +177,9 @@ int main()
 
     Reproductor reproductor_caja(caja.animaciones[0], caja.nodos);
 
-
     // --- Fox animado ---
     Modelo_importado zorro = Importador::cargar_gltf_completo("../Models/Fox/glTF/Fox.gltf", gestor, escena);
     escena.escalar(zorro.raiz, 0.03f);   // el Fox mide ~100 unidades
-
 
     escena.posicionar(zorro.raiz, {-10.0f, 0.0f, -3.0f});
     Reproductor reproductor_zorro(zorro.animaciones[1], zorro.nodos);   // 0 = Survey, 1 = Walk, 2 = Run
@@ -235,7 +228,7 @@ int main()
     //-------------------------------------------------------------------------------
     // --- 400 esferas ---
     const int lado_esfera = 10;
-    Malla malla_prueba = Forma::crear_elipsoide_smooth(0.5f, 0.5f, 0.5f, 16, 8, gestor);
+    Malla malla_prueba = Forma::crear_esfera_smooth(0.5f, 16, 8, gestor);
 
     for (int i = 0; i < lado_esfera; i++)
     {
@@ -277,11 +270,11 @@ int main()
     // Texto HUD que cambia (FPS)
     Malla malla_fps = fuente.crear_malla_texto_dinamico(32, gestor);
     Modelo texto_fps = escena.crear_texto_hud(malla_fps, fuente.obtener_material());
-    std::string ultimo_fps;
+    std::string cadena_ultima_fps;
 
     Malla malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
     Modelo texto_cursor = escena.crear_texto_hud(malla_cursor, fuente.obtener_material());
-    std::string ultimo_cursor;
+    std::string cadena_ultima_cursor;
 
     escena.posicionar(texto_cursor, {50.0f, 22.0f, 0.0f});
     //----------------------------------------------------------------------------------------------
@@ -333,12 +326,12 @@ int main()
         glfwSetWindowTitle(ventana, newTitle.c_str());
 
         // Texto HUD de FPS: solo se actualiza si el texto cambió
-        char buffer[32];
-        std::snprintf(buffer, sizeof(buffer), "%.0f FPS", fps);
-        if (ultimo_fps != buffer)
+        char cadena_nueva_fps[32];
+        std::snprintf(cadena_nueva_fps, sizeof(cadena_nueva_fps), "%.0f FPS", fps);
+        if (cadena_nueva_fps != cadena_ultima_fps)
         {
-          ultimo_fps = buffer;
-          fuente.actualizar_malla_texto(malla_fps, ultimo_fps, 24.0f, gestor);
+          fuente.actualizar_malla_texto(malla_fps, cadena_nueva_fps, 24.0f, gestor);
+          cadena_ultima_fps = cadena_nueva_fps;
         }
 
         prevTime = crntTime;
@@ -351,12 +344,12 @@ int main()
 
       camara.procesar_teclado(ventana, dt);
 
-      std::string nuevo_texto = "X: " + std::to_string(static_cast<int>(raton_x)) +
+      std::string cadena_nueva_cursor = "X: " + std::to_string(static_cast<int>(raton_x)) +
                            "  Y: " + std::to_string(static_cast<int>(raton_y));
-      if (nuevo_texto != ultimo_cursor)
+      if (cadena_nueva_cursor != cadena_ultima_cursor)
       {
-        ultimo_cursor = nuevo_texto;
-        fuente.actualizar_malla_texto(malla_cursor, nuevo_texto, 24.0f, gestor);
+        fuente.actualizar_malla_texto(malla_cursor, cadena_nueva_cursor, 24.0f, gestor);
+        cadena_ultima_cursor = cadena_nueva_cursor;
       }
 
       // Anclaje del HUD: se reposiciona solo al cambiar el tamaño de la ventana
