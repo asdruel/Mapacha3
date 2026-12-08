@@ -66,6 +66,18 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
 
   glDisable(GL_DEPTH_TEST);
   const auto ortho = Mate::obtener_m_ortografica(0.0f, ancho, 0.0f, alto, -1.0f, 1.0f);
+
+  // Formas del HUD (shader principal, sin depth). Van primero para que el texto quede encima.
+  shader.activar();
+  const Tabla_dibujo& formas = escena.formas_hud();
+  for (std::uint32_t k = 0; k < formas.cantidad(); k++)
+  {
+    if (!escena.visible(Modelo{formas.nodo(k)})) continue;
+    dibujar_modelo(escena, gestor, shader, ortho, formas, k);
+  }
+
+  // Textos del HUD
+  shader_texto.activar();
   dibujar_textos(escena, gestor, shader_texto, escena.textos_hud(), ortho);
   glEnable(GL_DEPTH_TEST);
 
@@ -147,4 +159,5 @@ void Renderizador_openGL::aplicar_material(const Datos_material& m, const Mate::
   const Modo_alfa modo = m.obtener_modo_alfa();
   shader.enviar_float("u_corte_alfa", modo == Modo_alfa::MASCARA ? m.obtener_corte_alfa() : 0.0f);
   shader.enviar_float("u_mezcla", modo == Modo_alfa::MEZCLA ? 1.0f : 0.0f);
+  shader.enviar_int("u_sin_luz", m.es_sin_luz() ? 1 : 0);
 }

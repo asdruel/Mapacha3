@@ -40,9 +40,13 @@ class Datos_material
     // true = se dibujan las dos caras de cada triángulo
     void definir_doble_cara(bool valor);
 
+    // true = el color se dibuja tal cual, sin iluminación (HUD, efectos)
+    void definir_sin_luz(bool valor);
+
     Modo_alfa obtener_modo_alfa() const;
     float     obtener_corte_alfa() const;
     bool      es_doble_cara() const;
+    bool      es_sin_luz() const;
     bool      es_transparente() const;   // true si el modo es MEZCLA
 
     const Mate::Color& obtener_color() const { return color; }
@@ -66,6 +70,7 @@ class Datos_material
     Modo_alfa modo_alfa  = Modo_alfa::OPACO;
     float corte_alfa = 0.5f;
     bool doble_cara = false;
+    bool sin_luz = false;
 
     // Todas las demás texturas. Por ejemplo: especular, matalica, normal maps, brillos, etc.
     

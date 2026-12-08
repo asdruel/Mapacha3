@@ -153,6 +153,7 @@ class Escena
     const Tabla_dibujo& mallas() const     { return m_mallas; }       // shader principal
     const Tabla_dibujo& textos() const     { return m_textos; }       // texto en el mundo (cámara)
     const Tabla_dibujo& textos_hud() const { return m_textos_hud; }   // texto de pantalla (ortográfica)
+    const Tabla_dibujo& formas_hud() const { return m_formas_hud; }   // formas de pantalla (ortográfica, shader principal)
 
     // Crea un nodo vacío (solo transformación). El padre debe existir ya.
     Modelo crear_nodo(Modelo padre = Modelo{});
@@ -161,6 +162,7 @@ class Escena
     Modelo crear_modelo(Malla malla, Modelo padre = Modelo{}, Material material = Material{});
     Modelo crear_texto(Malla malla, Material material, Modelo padre = Modelo{});
     Modelo crear_texto_hud(Malla malla, Material material, Modelo padre = Modelo{});
+    Modelo crear_forma_hud(Malla malla, Material material, Modelo padre = Modelo{});
 
     // 'skin' = fila de la Tabla_skin (ver crear_skin), o ID_INVALIDO si la malla no tiene esqueleto
     void agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin = ID_INVALIDO);
@@ -213,5 +215,6 @@ class Escena
     Tabla_dibujo m_mallas;
     Tabla_dibujo m_textos;
     Tabla_dibujo m_textos_hud;
+    Tabla_dibujo m_formas_hud;
     Tabla_skin m_skins;
 };

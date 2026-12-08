@@ -29,3 +29,6 @@ Modo_alfa Datos_material::obtener_modo_alfa() const { return modo_alfa; }
 float     Datos_material::obtener_corte_alfa() const { return corte_alfa; }
 bool      Datos_material::es_doble_cara() const { return doble_cara; }
 bool      Datos_material::es_transparente() const { return modo_alfa == Modo_alfa::MEZCLA; }
+
+void Datos_material::definir_sin_luz(bool valor) { sin_luz = valor; }
+bool Datos_material::es_sin_luz() const { return sin_luz; }

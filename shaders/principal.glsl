@@ -56,6 +56,7 @@ uniform vec4  u_color;           // color base (multiplica a la textura)
 uniform vec3  u_emisivo;         // luz propia (multiplica a la textura emisiva)
 uniform float u_corte_alfa;      // por debajo de este alfa el pixel se descarta (0 = nunca)
 uniform float u_mezcla;          // 1 = el alfa se mezcla con el fondo, 0 = el pixel queda opaco
+uniform int   u_sin_luz;         // 1 = se salta la iluminación, 0 = iluminación normal
 uniform vec3  u_luz_dir;         // direccion hacia la luz
 
 uniform sampler2D u_textura;           // color: sRGB, la GPU ya la entrega en lineal
@@ -71,15 +72,25 @@ void main()
     if (base.a < u_corte_alfa) discard;
     float alfa = mix(1.0, base.a, u_mezcla);
 
-    // Iluminacion. Si se ve la cara trasera, la normal se invierte
-    // para que el interior del modelo no quede a oscuras.
-    vec3 n = normalize(v_normal);
-    if (!gl_FrontFacing) n = -n;
+    vec3 rgb;
 
-    float difusa = max(dot(n, normalize(u_luz_dir)), 0.0);
-    float ambiente = 0.15;
+    if (u_sin_luz == 1)
+    {
+        // Sin iluminación: el color sale tal cual
+        rgb = base.rgb;
+    }
+    else
+    {
+        // Iluminacion. Si se ve la cara trasera, la normal se invierte
+        // para que el interior del modelo no quede a oscuras.
+        vec3 n = normalize(v_normal);
+        if (!gl_FrontFacing) n = -n;
 
-    vec3 rgb = base.rgb * (ambiente + difusa);
+        float difusa = max(dot(n, normalize(u_luz_dir)), 0.0);
+        float ambiente = 0.15;
+
+        rgb = base.rgb * (ambiente + difusa);
+    }
 
     // El emisivo se suma sin depender de la luz
     rgb += u_emisivo * texture(u_textura_emisiva, v_uv).rgb;

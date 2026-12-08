@@ -51,6 +51,8 @@ int main()
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
+  glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+
   GLFWwindow* ventana = glfwCreateWindow(pantalla_x, pantalla_y, "Motor grafico", nullptr, nullptr);
   if (!ventana)
   {
@@ -59,6 +61,8 @@ int main()
     return -1;
   }
 
+  glfwSetWindowPos(ventana, 100, 100);
+  glfwShowWindow(ventana);
   glfwMakeContextCurrent(ventana);
 
   // 2. GLAD
@@ -74,6 +78,7 @@ int main()
   glfwSwapInterval(1);
 
   // 3. Recursos y bucle (el bloque destruye todo ANTES de glfwTerminate)
+  //#####################################################################################################
   try
   {
     Shader_openGL shader("shaders/principal.glsl");
@@ -88,6 +93,27 @@ int main()
 
     Modelo ancla_camara = escena.crear_nodo();
 
+
+
+    Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
+
+    Datos_material datos_hud;
+    datos_hud.definir_sin_luz(true);
+    Material material_hud = gestor.crear_material(datos_hud);
+
+    Modelo panel = escena.crear_forma_hud(malla_panel, material_hud);
+    escena.posicionar(panel, {170.0f, 25.0f + 10.0f, 0.0f});   // esquina inferior izquierda, con margen de 10 px
+    escena.tinturar(panel, {0.0f, 0.0f, 0.5f, 1.0f});
+
+
+    Datos_material datos;
+    datos.definir_sin_luz(true);
+    Material material_sin_luz = gestor.crear_material(datos);
+
+    Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Modelo{}, material_sin_luz);
+    escena.posicionar(cubo, {10.0f, 0.0f, -5.0f});
+    escena.tinturar(cubo, {1.0f, 0.0f, 0.0f, 1.0f});
+
     Textura gato_imagen = gestor.crear_textura("imagenes/gato.jpg");
     Datos_material datos_gato;
     datos_gato.agregar_textura_color(gato_imagen);
@@ -101,7 +127,7 @@ int main()
 
     Textura shrek_imagen = gestor.crear_textura("imagenes/shrek.png");
     Datos_material datos_shrek;
-    datos_shrek.definir_alfa(Modo_alfa::MEZCLA);  
+    datos_shrek.definir_alfa(Modo_alfa::MASCARA, 0.5f);
     datos_shrek.agregar_textura_color(shrek_imagen);
     Material shrek_material = gestor.crear_material(datos_shrek);
 
@@ -253,6 +279,9 @@ int main()
     Modelo texto_fps = escena.crear_texto_hud(malla_fps, fuente.obtener_material());
     std::string ultimo_fps;
 
+    Malla malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
+    Modelo texto_cursor = escena.crear_texto_hud(malla_cursor, fuente.obtener_material());
+    std::string ultimo_cursor;
     //----------------------------------------------------------------------------------------------
     // ----- Audio ------
 
@@ -263,6 +292,7 @@ int main()
     audio.definir_volumen(voz_prueba, 0.5f);
     audio.reproducir(voz_prueba);
     audio.definir_bucle(voz_prueba, true);
+    audio.parar(voz_prueba);
 
     //------------------------------------------------------------------
     double tiempo_anterior = glfwGetTime();
@@ -280,6 +310,10 @@ int main()
       {
         glfwSetWindowShouldClose(ventana, GLFW_TRUE);
       }
+
+      // Ratón -> coordenadas del HUD (origen abajo a la izquierda, en píxeles del framebuffer)
+      double raton_x = 0.0, raton_y = 0.0;
+      glfwGetCursorPos(ventana, &raton_x, &raton_y);
 
       // Contador de FPS
       crntTime = glfwGetTime();
@@ -315,11 +349,20 @@ int main()
 
       camara.procesar_teclado(ventana, dt);
 
+      std::string nuevo_texto = "X: " + std::to_string(static_cast<int>(raton_x)) +
+                           "  Y: " + std::to_string(static_cast<int>(raton_y));
+      if (nuevo_texto != ultimo_cursor)
+      {
+        ultimo_cursor = nuevo_texto;
+        fuente.actualizar_malla_texto(malla_cursor, nuevo_texto, 24.0f, gestor);
+      }
+
       // Anclaje del HUD: se reposiciona solo al cambiar el tamaño de la ventana
       if (tamano_cambio)
       {
         escena.posicionar(texto_fps, {10.0f, pantalla_y - 30.0f, 0.0f});
         escena.posicionar(texto_hud, {10.0f, pantalla_y - 70.0f, 0.0f});
+        escena.posicionar(texto_cursor, {50.0f, pantalla_y - 578.0f, 0.0f});
         tamano_cambio = false;
       }
 

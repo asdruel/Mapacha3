@@ -267,6 +267,11 @@ namespace Forma
     return crear_rectangulo(lado, lado, gestor);
   }
 
+  Malla crear_circulo(float radio, int sectores, Gestor& gestor)
+  {
+    return crear_elipse(radio, radio, sectores, gestor);
+  }
+
   Malla crear_cubo(float lado, Gestor& gestor)
   {
     return crear_ortoedro(lado, lado, lado, gestor);

@@ -315,6 +315,13 @@ Modelo Escena::crear_texto_hud(Malla malla, Material material, Modelo padre)
   return id;
 }
 
+Modelo Escena::crear_forma_hud(Malla malla, Material material, Modelo padre)
+{
+  const Modelo id = crear_nodo(padre);
+  m_formas_hud.agregar(id.valor, malla, material);
+  return id;
+}
+
 void Escena::agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin)
 {
   assert(nodo.valor < nodos.cantidad());   // el nodo debe existir
@@ -336,6 +343,7 @@ void Escena::tinturar(Modelo id, const Mate::Color& c)
   m_mallas.tintar_nodo(id.valor, c);
   m_textos.tintar_nodo(id.valor, c);
   m_textos_hud.tintar_nodo(id.valor, c);
+  m_formas_hud.tintar_nodo(id.valor, c);
 }
 
 Modelo Escena::clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa)
@@ -391,6 +399,7 @@ Modelo Escena::clonar(Modelo origen, Modelo padre, Mapa_nodos& mapa)
     m_mallas.copiar_nodo(par.first, par.second, fila_para_copia);
     m_textos.copiar_nodo(par.first, par.second, fila_para_copia);
     m_textos_hud.copiar_nodo(par.first, par.second, fila_para_copia);
+    m_formas_hud.copiar_nodo(par.first, par.second, fila_para_copia);
   }
 
   return copia;

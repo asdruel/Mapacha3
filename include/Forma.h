@@ -23,6 +23,8 @@ namespace Forma
 
   Malla crear_cuadrado(float lado, Gestor& gestor);
 
+  Malla crear_circulo(float radio, int sectores, Gestor& gestor);
+
   Malla crear_cubo(float lado, Gestor& gestor);
 
   Malla crear_esfera_smooth(float radio, int sectores, int anillos, Gestor& gestor);
