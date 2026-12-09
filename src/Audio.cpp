@@ -14,9 +14,9 @@ namespace
 // ---------------------------------------------------------------
 // Hilo de audio: mezcla todas las voces activas
 // ---------------------------------------------------------------
-void Motor_audio::al_pedir_audio(ma_device* dispositivo, void* salida, const void*, ma_uint32 cuadros)
+void Audio::al_pedir_audio(ma_device* dispositivo, void* salida, const void*, ma_uint32 cuadros)
 {
-  Motor_audio* yo = static_cast<Motor_audio*>(dispositivo->pUserData);
+  Audio* yo = static_cast<Audio*>(dispositivo->pUserData);
   float* out = static_cast<float*>(salida);
 
   std::fill(out, out + static_cast<std::size_t>(cuadros) * CANALES, 0.0f);
@@ -51,7 +51,7 @@ void Motor_audio::al_pedir_audio(ma_device* dispositivo, void* salida, const voi
 // ---------------------------------------------------------------
 // Constructor / destructor
 // ---------------------------------------------------------------
-Motor_audio::Motor_audio()
+Audio::Audio()
 {
   ma_device_config config = ma_device_config_init(ma_device_type_playback);
   config.playback.format   = ma_format_f32;
@@ -72,7 +72,7 @@ Motor_audio::Motor_audio()
   }
 }
 
-Motor_audio::~Motor_audio()
+Audio::~Audio()
 {
   // Detiene el hilo de audio antes de que se destruyan las tablas
   if (m_dispositivo_listo) ma_device_uninit(&m_dispositivo);
@@ -81,7 +81,7 @@ Motor_audio::~Motor_audio()
 // ---------------------------------------------------------------
 // Sonidos
 // ---------------------------------------------------------------
-Sonido Motor_audio::cargar(const std::string& ruta)
+Sonido Audio::cargar(const std::string& ruta)
 {
   const std::vector<unsigned char> bytes = Archivo::leer_binario(ruta);
 
@@ -118,7 +118,7 @@ Sonido Motor_audio::cargar(const std::string& ruta)
 // ---------------------------------------------------------------
 // Voces
 // ---------------------------------------------------------------
-Voz Motor_audio::crear_voz(Sonido sonido)
+Voz Audio::crear_voz(Sonido sonido)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
 
@@ -138,33 +138,33 @@ Voz Motor_audio::crear_voz(Sonido sonido)
   return Voz{};   // no hay sitio
 }
 
-Motor_audio::Datos_voz* Motor_audio::buscar_voz(Voz voz)
+Audio::Datos_voz* Audio::buscar_voz(Voz voz)
 {
   if (!voz.valido() || voz.valor >= m_voces.size()) return nullptr;
   Datos_voz& v = m_voces[voz.valor];
   return v.usada ? &v : nullptr;
 }
 
-const Motor_audio::Datos_voz* Motor_audio::buscar_voz(Voz voz) const
+const Audio::Datos_voz* Audio::buscar_voz(Voz voz) const
 {
   if (!voz.valido() || voz.valor >= m_voces.size()) return nullptr;
   const Datos_voz& v = m_voces[voz.valor];
   return v.usada ? &v : nullptr;
 }
 
-void Motor_audio::liberar(Voz voz)
+void Audio::liberar(Voz voz)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) *v = Datos_voz{};
 }
 
-void Motor_audio::reproducir(Voz voz)
+void Audio::reproducir(Voz voz)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) v->sonando = true;
 }
 
-void Motor_audio::parar(Voz voz)
+void Audio::parar(Voz voz)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz))
@@ -174,19 +174,19 @@ void Motor_audio::parar(Voz voz)
   }
 }
 
-void Motor_audio::definir_volumen(Voz voz, float volumen)
+void Audio::definir_volumen(Voz voz, float volumen)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) v->volumen = std::max(volumen, 0.0f);
 }
 
-void Motor_audio::definir_bucle(Voz voz, bool valor)
+void Audio::definir_bucle(Voz voz, bool valor)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) v->bucle = valor;
 }
 
-bool Motor_audio::esta_sonando(Voz voz) const
+bool Audio::esta_sonando(Voz voz) const
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   const Datos_voz* v = buscar_voz(voz);

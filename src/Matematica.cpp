@@ -4,12 +4,12 @@
 
 namespace Mate
 {
-  std::array<std::array<float, 4>, 4> obtener_m_escala(float s) 
+  std::array<std::array<float, 4>, 4> obt_m_escala(float s) 
   {
-    return obtener_m_escala(s,s,s);
+    return obt_m_escala(s,s,s);
   }
 
-    std::array<std::array<float, 4>, 4> obtener_m_escala(float sx, float sy, float sz) 
+    std::array<std::array<float, 4>, 4> obt_m_escala(float sx, float sy, float sz) 
   {
     return {{
       { sx, 0, 0, 0 },
@@ -19,7 +19,7 @@ namespace Mate
     }};
   }
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionZ(float angulo) 
+  std::array<std::array<float, 4>, 4> obt_m_rotacionZ(float angulo) 
   {
     return {{
       { std::cos(angulo), -std::sin(angulo), 0, 0 },
@@ -29,7 +29,7 @@ namespace Mate
     }};
   }
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionX(float angulo) 
+  std::array<std::array<float, 4>, 4> obt_m_rotacionX(float angulo) 
   {
     return {{
       { 1, 0,                 0,                0 },
@@ -39,7 +39,7 @@ namespace Mate
     }};
   }
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionY(float angulo) 
+  std::array<std::array<float, 4>, 4> obt_m_rotacionY(float angulo) 
   {
     return {{
       {  std::cos(angulo), 0, std::sin(angulo), 0 },
@@ -49,7 +49,7 @@ namespace Mate
     }};
   }
   
-  std::array<std::array<float, 4>, 4> obtener_m_traslacion(float tx, float ty, float tz) 
+  std::array<std::array<float, 4>, 4> obt_m_traslacion(float tx, float ty, float tz) 
   {
     return {{
       { 1, 0, 0, tx },
@@ -59,7 +59,7 @@ namespace Mate
     }};
   }
   
-  std::array<std::array<float, 4>, 4> obtener_m_proyeccion(float fov, float aspecto, float cerca, float lejos) 
+  std::array<std::array<float, 4>, 4> obt_m_proyeccion(float fov, float aspecto, float cerca, float lejos) 
   {
     float f = 1.0f / std::tan(fov / 2.0f);   // fov en radianes
     float A = -(lejos + cerca) / (lejos - cerca);
@@ -73,7 +73,7 @@ namespace Mate
     }};
   }
 
-  std::array<std::array<float, 4>, 4> obtener_m_ortografica(float izq, float der, float abajo, float arriba,
+  std::array<std::array<float, 4>, 4> obt_m_ortografica(float izq, float der, float abajo, float arriba,
                                                             float cerca, float lejos)
   {
     return {{
@@ -152,7 +152,7 @@ namespace Mate
     return { q.x / len, q.y / len, q.z / len, q.w / len };
   }
 
-  std::array<std::array<float, 4>, 4> obtener_m_rotacion(const Cuate& q)
+  std::array<std::array<float, 4>, 4> obt_m_rotacion(const Cuate& q)
   {
     const float x = q.x, y = q.y, z = q.z, w = q.w;
     return {{
@@ -163,7 +163,7 @@ namespace Mate
     }};
   }
 
-  std::array<std::array<float, 3>, 3> obtener_m_normal(const std::array<std::array<float, 4>, 4>& m)
+  std::array<std::array<float, 3>, 3> obt_m_normal(const std::array<std::array<float, 4>, 4>& m)
   {
     // Cofactores de la parte 3x3. La inversa traspuesta es: cofactores / determinante
     const float c00 = m[1][1]*m[2][2] - m[1][2]*m[2][1];

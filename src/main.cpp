@@ -280,7 +280,7 @@ int main()
     //----------------------------------------------------------------------------------------------
     // ----- Audio ------
 
-    Motor_audio audio;
+    Audio audio;
     Sonido sonido_prueba = audio.cargar("audio/house.mp3");
 
     Voz voz_prueba = audio.crear_voz(sonido_prueba);
@@ -322,7 +322,7 @@ int main()
 
         newTitle = "Mi mundo virtual: " + std::to_string(fps) + " FPS  ------  " +
                    std::to_string(ms) + " ms  ------  " +
-                   std::to_string(escena.mallas().cantidad()) + " items";
+                   std::to_string(escena.mallas().obt_cantidad()) + " items";
         glfwSetWindowTitle(ventana, newTitle.c_str());
 
         // Texto HUD de FPS: solo se actualiza si el texto cambió

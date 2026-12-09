@@ -43,21 +43,21 @@ namespace Mate
     float a = 1.0f; 
   };
 
-  std::array<std::array<float, 4>, 4> obtener_m_escala(float s);
+  std::array<std::array<float, 4>, 4> obt_m_escala(float s);
 
-  std::array<std::array<float, 4>, 4> obtener_m_escala(float sx, float sy, float sz);
+  std::array<std::array<float, 4>, 4> obt_m_escala(float sx, float sy, float sz);
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionZ(float angulo);
+  std::array<std::array<float, 4>, 4> obt_m_rotacionZ(float angulo);
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionX(float angulo);
+  std::array<std::array<float, 4>, 4> obt_m_rotacionX(float angulo);
   
-  std::array<std::array<float, 4>, 4> obtener_m_rotacionY(float angulo);
+  std::array<std::array<float, 4>, 4> obt_m_rotacionY(float angulo);
   
-  std::array<std::array<float, 4>, 4> obtener_m_traslacion(float tx, float ty, float tz);
+  std::array<std::array<float, 4>, 4> obt_m_traslacion(float tx, float ty, float tz);
   
-  std::array<std::array<float, 4>, 4> obtener_m_proyeccion(float fov, float aspecto, float cerca, float lejos);
+  std::array<std::array<float, 4>, 4> obt_m_proyeccion(float fov, float aspecto, float cerca, float lejos);
 
-  std::array<std::array<float, 4>, 4> obtener_m_ortografica(float izq, float der, float abajo, float arriba, float cerca, float lejos);
+  std::array<std::array<float, 4>, 4> obt_m_ortografica(float izq, float der, float abajo, float arriba, float cerca, float lejos);
   
   std::array<float, 4> x_m_v(const std::array<std::array<float, 4>, 4>& matriz, const std::array<float, 4>& punto);
   
@@ -73,8 +73,8 @@ namespace Mate
   Cuate x_q_q(const Cuate& a, const Cuate& b);
   Cuate normalizar_q(const Cuate& q);
   Cuate slerp(const Cuate& a, const Cuate& b, float t);
-  std::array<std::array<float, 4>, 4> obtener_m_rotacion(const Cuate& q);
+  std::array<std::array<float, 4>, 4> obt_m_rotacion(const Cuate& q);
 
   // Matriz para transformar normales: inversa traspuesta de la parte 3x3 de la matriz de modelo
-  std::array<std::array<float, 3>, 3> obtener_m_normal(const std::array<std::array<float, 4>, 4>& modelo);
+  std::array<std::array<float, 3>, 3> obt_m_normal(const std::array<std::array<float, 4>, 4>& modelo);
 }

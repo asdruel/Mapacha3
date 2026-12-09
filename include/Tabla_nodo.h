@@ -17,12 +17,14 @@ class Tabla_nodo
     // Única forma de crear un nodo. El padre debe existir ya.
     std::uint32_t agregar(std::uint32_t p);
 
-    std::size_t cantidad() const { return m_padre.size(); }
+    std::size_t obt_cantidad() const { return m_padre.size(); }
 
     // Lectura
-    std::uint32_t padre(std::uint32_t id) const;
-    const std::array<std::array<float, 4>, 4>& matriz(std::uint32_t id) const;   // matriz mundo
-    bool visible(std::uint32_t id) const;
+    std::uint32_t obt_padre(std::uint32_t id) const;
+    std::uint32_t obt_primer_hijo(std::uint32_t id) const;
+    std::uint32_t obt_siguiente_hermano(std::uint32_t id) const;
+    const std::array<std::array<float, 4>, 4>& obt_matriz(std::uint32_t id) const;   // matriz mundo
+    bool obt_visibilidad(std::uint32_t id) const;
 
     // Escritura de valores de nodos que ya existen
     void posicionar(std::uint32_t id, const Mate::Trio& p);
@@ -37,10 +39,6 @@ class Tabla_nodo
 
     // Pasada: calcula la matriz mundo de los nodos sucios
     void actualizar_matrices();
-
-    // Lectura (junto a padre, matriz, visible)
-    std::uint32_t primer_hijo(std::uint32_t id) const;
-    std::uint32_t siguiente_hermano(std::uint32_t id) const;
 
   private:
     std::vector<std::uint32_t> m_padre;

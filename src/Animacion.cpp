@@ -153,7 +153,7 @@ void Reproductor::actualizar(float dt, Escena& escena, const Gestor& gestor)
 {
   if (!clip.valido()) return;
 
-  const Clip_animacion& datos = gestor.obtener_animacion(clip);
+  const Clip_animacion& datos = gestor.obt_animacion(clip);
 
   if (activo)
   {
@@ -223,6 +223,6 @@ void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
       continue;
     }
 
-    paleta[k] = Mate::x_m_m(escena.matriz(nodos_instancia[nodo_gltf]), esqueleto.ibm[k]);
+    paleta[k] = Mate::x_m_m(escena.obt_matriz(nodos_instancia[nodo_gltf]), esqueleto.ibm[k]);
   }
 }

@@ -11,11 +11,11 @@ Camara::Camara()
 
 void Camara::mover_relativo(float adelante, float lado, bool volando) 
 {
-  std::array<std::array<float, 4>, 4> rot = Mate::obtener_m_rotacionY(giro.y);
+  std::array<std::array<float, 4>, 4> rot = Mate::obt_m_rotacionY(giro.y);
 
   if (volando)
   { 
-    rot = Mate::x_m_m(rot, Mate::obtener_m_rotacionX(giro.x));
+    rot = Mate::x_m_m(rot, Mate::obt_m_rotacionX(giro.x));
   }
 
   std::array<float, 4> paso = Mate::x_m_v(rot, {lado, 0, adelante, 0});
@@ -41,15 +41,15 @@ void Camara::girar_y_acumulado(float gy)
 
 std::array<std::array<float, 4>, 4> Camara::obtener_vista() const 
 {
-  std::array<std::array<float, 4>, 4> vista = Mate::obtener_m_traslacion(-pos.x, -pos.y, -pos.z);
-  vista = Mate::x_m_m(Mate::obtener_m_rotacionY(-giro.y), vista);
-  vista = Mate::x_m_m(Mate::obtener_m_rotacionX(-giro.x), vista);
+  std::array<std::array<float, 4>, 4> vista = Mate::obt_m_traslacion(-pos.x, -pos.y, -pos.z);
+  vista = Mate::x_m_m(Mate::obt_m_rotacionY(-giro.y), vista);
+  vista = Mate::x_m_m(Mate::obt_m_rotacionX(-giro.x), vista);
   return vista;
 }
 
 std::array<std::array<float, 4>, 4> Camara::obtener_proyeccion(float aspecto) const 
 {
-  return Mate::obtener_m_proyeccion(angulo_vision, aspecto, plano_cerca, plano_lejos);
+  return Mate::obt_m_proyeccion(angulo_vision, aspecto, plano_cerca, plano_lejos);
 }
 
 /*

@@ -26,6 +26,5 @@ class VAO_openGL
         VAO_openGL& operator=(VAO_openGL&& otro) noexcept;
 
     private:
-
         GLuint  id = 0;
 };

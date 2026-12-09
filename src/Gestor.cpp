@@ -31,7 +31,7 @@ Textura Gestor::crear_textura(const std::vector<unsigned char>& bytes_imagen, co
   return Textura{ static_cast<std::uint32_t>(m_texturas.size() - 1) };
 }
 
-const Textura_openGL& Gestor::obtener_textura(Textura id) const
+const Textura_openGL& Gestor::obt_textura(Textura id) const
 {
   if (id.valor >= m_texturas.size())
   {
@@ -64,7 +64,7 @@ Material Gestor::crear_material(Datos_material material)
   return Material{ static_cast<std::uint32_t>(m_materiales.size() - 1) };
 }
 
-const Datos_material& Gestor::obtener_material(Material id) const
+const Datos_material& Gestor::obt_material(Material id) const
 {
   if (id.valor >= m_materiales.size())
     throw std::runtime_error("Gestor: Id_material invalido");
@@ -72,7 +72,7 @@ const Datos_material& Gestor::obtener_material(Material id) const
 }
 
 
-const Malla_openGL& Gestor::obtener_malla(Malla id) const
+const Malla_openGL& Gestor::obt_malla(Malla id) const
 {
   if (!id.valido() || id.valor >= m_mallas.size())
   {
@@ -90,7 +90,7 @@ Animacion Gestor::crear_animacion(Clip_animacion clip)
   return Animacion{ static_cast<std::uint32_t>(m_animaciones.size() - 1) };
 }
 
-const Clip_animacion& Gestor::obtener_animacion(Animacion id) const
+const Clip_animacion& Gestor::obt_animacion(Animacion id) const
 {
   if (!id.valido() || id.valor >= m_animaciones.size())
   {
@@ -108,7 +108,7 @@ Esqueleto Gestor::crear_esqueleto(Datos_esqueleto esqueleto)
   return Esqueleto{ static_cast<std::uint32_t>(m_esqueletos.size() - 1) };
 }
 
-const Datos_esqueleto& Gestor::obtener_esqueleto(Esqueleto id) const
+const Datos_esqueleto& Gestor::obt_esqueleto(Esqueleto id) const
 {
   if (!id.valido() || id.valor >= m_esqueletos.size())
   {

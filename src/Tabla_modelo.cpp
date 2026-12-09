@@ -30,31 +30,31 @@ void Tabla_modelo::agregar(std::uint32_t n, Malla m, Material mat, Mate::Color c
          m_siguiente_entrada.size() == m_nodo.size());
 }
 
-std::uint32_t Tabla_modelo::nodo(std::size_t k) const
+std::uint32_t Tabla_modelo::obt_nodo(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_nodo[k];
 }
 
-Malla Tabla_modelo::malla(std::size_t k) const
+Malla Tabla_modelo::obt_malla(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_malla[k];
 }
 
-Material Tabla_modelo::material(std::size_t k) const
+Material Tabla_modelo::obt_material(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_material[k];
 }
 
-const Mate::Color& Tabla_modelo::tinte(std::size_t k) const
+const Mate::Color& Tabla_modelo::obt_tinte(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_tinte[k];
 }
 
-std::uint32_t Tabla_modelo::skin(std::size_t k) const
+std::uint32_t Tabla_modelo::obt_piel(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_skin[k];

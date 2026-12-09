@@ -4,7 +4,7 @@
 
 Modelo Escena::crear_nodo(Modelo padre)
 {
-  return Modelo{ nodos.agregar(padre.valor) };   // padre.valor ya es ID_INVALIDO si no hay padre
+  return Modelo{ m_nodos.agregar(padre.valor) };   // padre.valor ya es ID_INVALIDO si no hay padre
 }
 
 Modelo Escena::crear_modelo(Malla malla, Modelo padre, Material material)
@@ -37,11 +37,11 @@ Modelo Escena::crear_forma_hud(Malla malla, Material material, Modelo padre)
 
 void Escena::agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin)
 {
-  assert(nodo.valor < nodos.cantidad());   // el nodo debe existir
+  assert(nodo.valor < m_nodos.obt_cantidad());   // el nodo debe existir
   m_mallas.agregar(nodo.valor, malla, material, Mate::Color{}, skin);
 }
 
-std::uint32_t Escena::crear_skin(Esqueleto esqueleto, std::vector<Modelo> nodos_instancia)
+std::uint32_t Escena::crear_piel(Esqueleto esqueleto, std::vector<Modelo> nodos_instancia)
 {
   return m_skins.agregar(esqueleto, std::move(nodos_instancia));
 }
@@ -62,14 +62,14 @@ void Escena::tinturar(Modelo id, const Mate::Color& c)
 Modelo Escena::clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa)
 {
   const Modelo copia = crear_nodo(padre);
-  nodos.copiar_transformacion(copia.valor, origen.valor);
+  m_nodos.copiar_transformacion(copia.valor, origen.valor);
   mapa[origen.valor] = copia.valor;
 
   // Se recorre la cadena de hijos del origen. Los nodos con id >= cantidad_inicial
   // son copias recién creadas y no se visitan.
-  for (std::uint32_t h = nodos.primer_hijo(origen.valor);
+  for (std::uint32_t h = m_nodos.obt_primer_hijo(origen.valor);
        h != ID_INVALIDO && h < cantidad_inicial;
-       h = nodos.siguiente_hermano(h))
+       h = m_nodos.obt_siguiente_hermano(h))
   {
     clonar_estructura(Modelo{ h }, copia, cantidad_inicial, mapa);
   }
@@ -78,10 +78,10 @@ Modelo Escena::clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cant
 
 Modelo Escena::clonar(Modelo origen, Modelo padre, Mapa_nodos& mapa)
 {
-  assert(origen.valido() && origen.valor < nodos.cantidad());
+  assert(origen.valido() && origen.valor < m_nodos.obt_cantidad());
 
   mapa.clear();
-  const Modelo copia = clonar_estructura(origen, padre, static_cast<std::uint32_t>(nodos.cantidad()), mapa);
+  const Modelo copia = clonar_estructura(origen, padre, static_cast<std::uint32_t>(m_nodos.obt_cantidad()), mapa);
 
   // Una fila de skin nueva por cada fila usada por las entradas copiadas.
   // Los nodos que no se clonaron (por ejemplo, huesos fuera del subárbol) se quedan como estaban.
@@ -129,19 +129,19 @@ Modelo Escena::clonar(Modelo origen, Modelo padre)
 // ===============================================================
 void Escena::actualizar_matrices()
 {
-  nodos.actualizar_matrices();
+  m_nodos.actualizar_matrices();
 }
 
 // ===============================================================
 // Azúcar: delegan en Tabla_nodo, sin lógica propia
 // ===============================================================
-void Escena::posicionar(Modelo id, const Mate::Trio& t)  { nodos.posicionar(id.valor, t); }
-void Escena::trasladar(Modelo id, const Mate::Trio& t) { nodos.trasladar(id.valor, t); }
-void Escena::escalar(Modelo id, const Mate::Trio& t)     { nodos.escalar(id.valor, t); }
-void Escena::escalar(Modelo id, float s)                 { nodos.escalar(id.valor, { s, s, s }); }
-void Escena::orientar(Modelo id, const Mate::Cuate& q)   { nodos.orientar(id.valor, q); }
-void Escena::rotar(Modelo id, const std::array<float, 3>& eje, float angulo) { nodos.rotar(id.valor, eje, angulo); }
-void Escena::mostrar(Modelo id, bool valor)              { nodos.mostrar(id.valor, valor); }
+void Escena::posicionar(Modelo id, const Mate::Trio& t)  { m_nodos.posicionar(id.valor, t); }
+void Escena::trasladar(Modelo id, const Mate::Trio& t) { m_nodos.trasladar(id.valor, t); }
+void Escena::escalar(Modelo id, const Mate::Trio& t)     { m_nodos.escalar(id.valor, t); }
+void Escena::escalar(Modelo id, float s)                 { m_nodos.escalar(id.valor, { s, s, s }); }
+void Escena::orientar(Modelo id, const Mate::Cuate& q)   { m_nodos.orientar(id.valor, q); }
+void Escena::rotar(Modelo id, const std::array<float, 3>& eje, float angulo) { m_nodos.rotar(id.valor, eje, angulo); }
+void Escena::mostrar(Modelo id, bool valor)              { m_nodos.mostrar(id.valor, valor); }
 
-const std::array<std::array<float, 4>, 4>& Escena::matriz(Modelo id) const { return nodos.matriz(id.valor); }
-bool Escena::visible(Modelo id) const          { return nodos.visible(id.valor); }
+const std::array<std::array<float, 4>, 4>& Escena::obt_matriz(Modelo id) const { return m_nodos.obt_matriz(id.valor); }
+bool Escena::obt_visibilidad(Modelo id) const          { return m_nodos.obt_visibilidad(id.valor); }

@@ -33,15 +33,15 @@ public:
     // Registra un esqueleto (huesos + inverse bind matrices) y devuelve su id.
     Esqueleto crear_esqueleto(Datos_esqueleto esqueleto);
 
-    const Datos_material& obtener_material(Material id) const;
-    const Textura_openGL& obtener_textura(Textura id) const;
-    const Malla_openGL& obtener_malla(Malla id) const;
+    const Datos_material& obt_material(Material id) const;
+    const Textura_openGL& obt_textura(Textura id) const;
+    const Malla_openGL& obt_malla(Malla id) const;
 
     // Lanza std::runtime_error si el id no es válido.
-    const Clip_animacion& obtener_animacion(Animacion id) const;
+    const Clip_animacion& obt_animacion(Animacion id) const;
 
     // Lanza std::runtime_error si el id no es válido.
-    const Datos_esqueleto& obtener_esqueleto(Esqueleto id) const;
+    const Datos_esqueleto& obt_esqueleto(Esqueleto id) const;
 
 private:
     std::vector<Textura_openGL> m_texturas;

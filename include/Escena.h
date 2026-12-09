@@ -3,8 +3,8 @@
 #include <array>
 #include <Tabla_nodo.h>
 #include <Tabla_modelo.h>
-#include <Tabla_animacion.h>
-#include <id.h>
+#include <Tabla_piel.h>
+#include <Id.h>
 #include <Matematica.h>
 #include <map>
 
@@ -34,13 +34,13 @@ class Escena
     void agregar_malla(Modelo nodo, Malla malla, Material material, std::uint32_t skin = ID_INVALIDO);
 
     // Registra una instancia con esqueleto y devuelve su fila en la Tabla_skin.
-    std::uint32_t crear_skin(Esqueleto esqueleto, std::vector<Modelo> nodos);
+    std::uint32_t crear_piel(Esqueleto esqueleto, std::vector<Modelo> nodos);
 
     // Recalcula las paletas de todas las instancias con esqueleto.
     // Llamar DESPUÉS de actualizar_matrices().
     void actualizar_paletas(const Gestor& gestor);
 
-    const Tabla_animacion& skins() const { return m_skins; }
+    const Tabla_piel& skins() const { return m_skins; }
 
     // Cambia el tinte de todas las entradas de dibujo del nodo (recorre las tablas: no usar cada frame)
     void tinturar(Modelo id, const Mate::Color& c);
@@ -48,7 +48,7 @@ class Escena
     // Copia el nodo, sus entradas y todo su subárbol
     Modelo clonar(Modelo origen, Modelo padre = Modelo{});
 
-        // Igual que clonar, pero además devuelve en 'mapa' la correspondencia nodo original -> nodo copia
+    // Igual que clonar, pero además devuelve en 'mapa' la correspondencia nodo original -> nodo copia
     // (se vacía al empezar). Cada fila de skin usada por las mallas copiadas se duplica:
     // la copia tiene su propia paleta y sus propios huesos.
     Modelo clonar(Modelo origen, Modelo padre, Mapa_nodos& mapa);
@@ -64,11 +64,9 @@ class Escena
     void rotar(Modelo id, const std::array<float, 3>& eje, float angulo);
     void mostrar(Modelo id, bool valor);
 
-    
-
     // Lectura (las usa el Renderizador)
-    const std::array<std::array<float, 4>, 4>& matriz(Modelo id) const;
-    bool visible(Modelo id) const;
+    const std::array<std::array<float, 4>, 4>& obt_matriz(Modelo id) const;
+    bool obt_visibilidad(Modelo id) const;
 
   private:
 
@@ -76,11 +74,10 @@ class Escena
     // 'cantidad_inicial' es el número de nodos antes de empezar a clonar.
     Modelo clonar_estructura(Modelo origen, Modelo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa);
 
-    Tabla_nodo nodos;
-
+    Tabla_nodo m_nodos;
     Tabla_modelo m_mallas;
     Tabla_modelo m_textos;
     Tabla_modelo m_textos_hud;
     Tabla_modelo m_formas_hud;
-    Tabla_animacion m_skins;
+    Tabla_piel m_skins;
 };

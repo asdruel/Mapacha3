@@ -1251,7 +1251,7 @@ namespace
       for (const Dibujo_pendiente& d : dibujos_con_skin)
       {
         if (fila_de_skin[d.skin] == ID_INVALIDO)
-          fila_de_skin[d.skin] = escena.crear_skin(esqueletos_creados[d.skin], nodos_modelo);
+          fila_de_skin[d.skin] = escena.crear_piel(esqueletos_creados[d.skin], nodos_modelo);
 
         escena.agregar_malla(d.nodo, d.malla, d.material, fila_de_skin[d.skin]);
       }

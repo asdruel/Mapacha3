@@ -39,31 +39,31 @@ std::uint32_t Tabla_nodo::agregar(std::uint32_t p)
   return id;
 }
 
-std::uint32_t Tabla_nodo::padre(std::uint32_t id) const
+std::uint32_t Tabla_nodo::obt_padre(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_padre[id];
 }
 
-std::uint32_t Tabla_nodo::primer_hijo(std::uint32_t id) const
+std::uint32_t Tabla_nodo::obt_primer_hijo(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_primer_hijo[id];
 }
 
-std::uint32_t Tabla_nodo::siguiente_hermano(std::uint32_t id) const
+std::uint32_t Tabla_nodo::obt_siguiente_hermano(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_siguiente_hermano[id];
 }
 
-const std::array<std::array<float, 4>, 4>& Tabla_nodo::matriz(std::uint32_t id) const
+const std::array<std::array<float, 4>, 4>& Tabla_nodo::obt_matriz(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_matriz[id];
 }
 
-bool Tabla_nodo::visible(std::uint32_t id) const
+bool Tabla_nodo::obt_visibilidad(std::uint32_t id) const
 {
   assert(id < m_padre.size());
   return m_visible[id] != 0;
@@ -140,9 +140,9 @@ void Tabla_nodo::actualizar_matrices()
     const Mate::Trio& t = m_pos[i];
     const Mate::Trio& e = m_escala[i];
 
-    const std::array<std::array<float, 4>, 4> local = Mate::x_m_m(Mate::obtener_m_traslacion(t.x, t.y, t.z),
-                          Mate::x_m_m(Mate::obtener_m_rotacion(m_giro[i]),
-                                      Mate::obtener_m_escala(e.x, e.y, e.z)));
+    const std::array<std::array<float, 4>, 4> local = Mate::x_m_m(Mate::obt_m_traslacion(t.x, t.y, t.z),
+                          Mate::x_m_m(Mate::obt_m_rotacion(m_giro[i]),
+                                      Mate::obt_m_escala(e.x, e.y, e.z)));
 
     m_matriz[i] = (p == ID_INVALIDO) ? local : Mate::x_m_m(m_matriz[p], local);
   }

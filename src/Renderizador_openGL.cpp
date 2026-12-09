@@ -25,11 +25,11 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   m_transparentes.clear();
 
   const Tabla_modelo& t = escena.mallas();
-  for (std::uint32_t k = 0; k < t.cantidad(); k++)
+  for (std::uint32_t k = 0; k < t.obt_cantidad(); k++)
   {
-    if (!escena.visible(Modelo{t.nodo(k)})) continue;
+    if (!escena.obt_visibilidad(Modelo{t.obt_nodo(k)})) continue;
 
-    if (gestor.obtener_material(t.material(k)).es_transparente())
+    if (gestor.obt_material(t.obt_material(k)).es_transparente())
       m_transparentes.push_back(k);
     else
       dibujar_modelo(escena, gestor, shader, vp, t, k);
@@ -40,7 +40,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   {
     auto profundidad = [&](std::uint32_t k)
     {
-      const auto& m = escena.matriz(Modelo{t.nodo(k)});
+      const auto& m = escena.obt_matriz(Modelo{t.obt_nodo(k)});
       return vp[3][0] * m[0][3] + vp[3][1] * m[1][3] + vp[3][2] * m[2][3] + vp[3][3];
     };
 
@@ -65,14 +65,14 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   dibujar_textos(escena, gestor, shader_texto, escena.textos(), vp);
 
   glDisable(GL_DEPTH_TEST);
-  const auto ortho = Mate::obtener_m_ortografica(0.0f, ancho, 0.0f, alto, -1.0f, 1.0f);
+  const auto ortho = Mate::obt_m_ortografica(0.0f, ancho, 0.0f, alto, -1.0f, 1.0f);
 
   // Formas del HUD (shader principal, sin depth). Van primero para que el texto quede encima.
   shader.activar();
   const Tabla_modelo& formas = escena.formas_hud();
-  for (std::uint32_t k = 0; k < formas.cantidad(); k++)
+  for (std::uint32_t k = 0; k < formas.obt_cantidad(); k++)
   {
-    if (!escena.visible(Modelo{formas.nodo(k)})) continue;
+    if (!escena.obt_visibilidad(Modelo{formas.obt_nodo(k)})) continue;
     dibujar_modelo(escena, gestor, shader, ortho, formas, k);
   }
 
@@ -88,7 +88,7 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
                                   const std::array<std::array<float, 4>, 4>& vp,
                                   const Tabla_modelo& tabla, std::uint32_t k) const
 {
-  const std::uint32_t fila = tabla.skin(k);
+  const std::uint32_t fila = tabla.obt_piel(k);
 
   // Con skin solo si la entrada tiene fila y la paleta cabe en el shader
   const bool con_skin = (fila != ID_INVALIDO) &&
@@ -106,37 +106,37 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
   }
   else
   {
-    const auto& mundo = escena.matriz(Modelo{tabla.nodo(k)});
+    const auto& mundo = escena.obt_matriz(Modelo{tabla.obt_nodo(k)});
 
     shader.enviar_int("u_skinning", 0);
     shader.enviar_m4("u_mvp", Mate::x_m_m(vp, mundo));
-    shader.enviar_m3("u_normal", Mate::obtener_m_normal(mundo));
+    shader.enviar_m3("u_normal", Mate::obt_m_normal(mundo));
   }
 
-  aplicar_material(gestor.obtener_material(tabla.material(k)), tabla.tinte(k), shader, gestor);
-  gestor.obtener_malla(tabla.malla(k)).dibujar();
+  aplicar_material(gestor.obt_material(tabla.obt_material(k)), tabla.obt_tinte(k), shader, gestor);
+  gestor.obt_malla(tabla.obt_malla(k)).dibujar();
 }
 
 void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
                                   const Tabla_modelo& tabla,
                                   const std::array<std::array<float, 4>, 4>& matriz) const
 {
-  for (std::uint32_t k = 0; k < tabla.cantidad(); k++)
+  for (std::uint32_t k = 0; k < tabla.obt_cantidad(); k++)
   {
-    const std::uint32_t nodo = tabla.nodo(k);
-    if (!escena.visible(Modelo{nodo})) continue;
+    const std::uint32_t nodo = tabla.obt_nodo(k);
+    if (!escena.obt_visibilidad(Modelo{nodo})) continue;
 
-    const Datos_material& m = gestor.obtener_material(tabla.material(k));
+    const Datos_material& m = gestor.obt_material(tabla.obt_material(k));
     const auto& c = m.obtener_color();
-    const auto& t = tabla.tinte(k);
+    const auto& t = tabla.obt_tinte(k);
 
-    gestor.obtener_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
+    gestor.obt_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
     shader_texto.enviar_int("u_atlas", Datos_material::RANURA_COLOR);
     shader_texto.enviar_v4("u_color", { c.r * t.r, c.g * t.g, c.b * t.b, c.a * t.a });
     shader_texto.enviar_float("u_rango_px", m.obtener_rango_msdf());
-    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.matriz(Modelo{nodo})));
+    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.obt_matriz(Modelo{nodo})));
 
-    gestor.obtener_malla(tabla.malla(k)).dibujar();
+    gestor.obt_malla(tabla.obt_malla(k)).dibujar();
   }
 }
 
@@ -146,12 +146,12 @@ void Renderizador_openGL::aplicar_material(const Datos_material& m, const Mate::
   const auto& c = m.obtener_color();
 
   // Textura de color
-  gestor.obtener_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
+  gestor.obt_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
   shader.enviar_int("u_textura", Datos_material::RANURA_COLOR);
   shader.enviar_v4("u_color", { c.r * tinte.r, c.g * tinte.g, c.b * tinte.b, c.a * tinte.a });
 
   // Emisivo
-  gestor.obtener_textura(m.obtener_textura_emisiva()).activar(Datos_material::RANURA_EMISIVO);
+  gestor.obt_textura(m.obtener_textura_emisiva()).activar(Datos_material::RANURA_EMISIVO);
   shader.enviar_int("u_textura_emisiva", Datos_material::RANURA_EMISIVO);
   shader.enviar_v3("u_emisivo", m.obtener_emisivo());
 

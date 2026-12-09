@@ -5,6 +5,7 @@
 #include <functional>
 #include <Id.h>
 #include <Matematica.h>
+
 // Tabla de modelo: el índice es solo número de entrada.
 // 'nodo' dice a qué nodo pertenece cada entrada.
 // Se usa para tres tablas: mallas, textos del mundo y textos del HUD.
@@ -22,14 +23,14 @@ class Tabla_modelo
     void agregar(std::uint32_t n, Malla m, Material mat,
                  Mate::Color c = Mate::Color{}, std::uint32_t skin = ID_INVALIDO);
 
-    std::size_t cantidad() const { return m_nodo.size(); }
+    std::size_t obt_cantidad() const { return m_nodo.size(); }
 
     // Lectura por número de entrada
-    std::uint32_t nodo(std::size_t k) const;
-    Malla malla(std::size_t k) const;
-    Material material(std::size_t k) const;
-    const Mate::Color& tinte(std::size_t k) const;
-    std::uint32_t skin(std::size_t k) const;   // fila en Tabla_skin, o ID_INVALIDO si no tiene
+    std::uint32_t obt_nodo(std::size_t k) const;
+    Malla obt_malla(std::size_t k) const;
+    Material obt_material(std::size_t k) const;
+    const Mate::Color& obt_tinte(std::size_t k) const;
+    std::uint32_t obt_piel(std::size_t k) const;   // fila en Tabla_skin, o ID_INVALIDO si no tiene
 
     // Cambia el tinte de todas las entradas de un nodo (recorre la tabla: no usar cada frame)
     void tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c);

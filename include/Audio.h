@@ -53,7 +53,7 @@
 //      stb_vorbis_decode_memory (declarado extern "C"), idealmente junto
 //      con el streaming. Hoy miniaudio 0.11 no lo lee solo.
 // =====================================================================
-class Motor_audio
+class Audio
 {
   public:
     // Maximo de voces simultaneas. La tabla es fija para que el hilo de audio
@@ -62,14 +62,14 @@ class Motor_audio
 
     // Abre e inicia el dispositivo de salida.
     // Lanza std::runtime_error si falla.
-    Motor_audio();
-    ~Motor_audio();
+    Audio();
+    ~Audio();
 
     // Prohibido copiar y mover: el dispositivo guarda un puntero a este objeto.
-    Motor_audio(const Motor_audio&) = delete;
-    Motor_audio& operator=(const Motor_audio&) = delete;
-    Motor_audio(Motor_audio&&) = delete;
-    Motor_audio& operator=(Motor_audio&&) = delete;
+    Audio(const Audio&) = delete;
+    Audio& operator=(const Audio&) = delete;
+    Audio(Audio&&) = delete;
+    Audio& operator=(Audio&&) = delete;
 
     // ------------------------------------------------------------------
     // Sonidos
@@ -126,11 +126,11 @@ class Motor_audio
     // Estado de una reproduccion concreta.
     struct Datos_voz
     {
-      bool      usada   = false;     // la fila esta ocupada
-      bool      sonando = false;
-      bool      bucle   = false;
-      float     volumen = 1.0f;
-      Sonido    sonido;              // de que Sonido lee
+      bool usada   = false;     // la fila esta ocupada
+      bool sonando = false;
+      bool bucle   = false;
+      float volumen = 1.0f;
+      Sonido sonido;              // de que Sonido lee
       ma_uint64 cuadro  = 0;         // cuadro de reproduccion actual
     };
 
@@ -139,11 +139,11 @@ class Motor_audio
 
     // Requieren m_mutex tomado. Devuelven nullptr si la voz no es valida
     // o no esta en uso.
-    Datos_voz*       buscar_voz(Voz voz);
+    Datos_voz* buscar_voz(Voz voz);
     const Datos_voz* buscar_voz(Voz voz) const;
 
     ma_device m_dispositivo = {};
-    bool      m_dispositivo_listo = false;
+    bool m_dispositivo_listo = false;
 
     // Protege m_sonidos y m_voces: los usan el juego y el hilo de audio.
     mutable std::mutex m_mutex;
