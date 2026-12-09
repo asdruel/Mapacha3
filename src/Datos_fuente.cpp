@@ -35,14 +35,13 @@ Datos_fuente::Datos_fuente(const std::string& ruta_json, const std::string& ruta
 {
   float rango_px = 0.0f;
 
-  m_rango_px = rango_px;
-
   try
   {
     const json j = json::parse(Archivo::leer_texto(ruta_json));
 
     const json& atlas = j.at("atlas");
     rango_px = atlas.at("distanceRange").get<float>();
+    m_rango_px = rango_px;
     const float ancho = atlas.at("width").get<float>();
     const float alto  = atlas.at("height").get<float>();
     const bool origen_abajo = (atlas.value("yOrigin", "bottom") == "bottom");
