@@ -8,7 +8,7 @@
 #include <Audio.h>
 #include <Camara.h>     // trae GLFW, que debe ir después de glad
 #include <Escena.h>
-#include <Fuente.h>
+#include <Datos_fuente.h>
 #include <Id.h>
 #include <Importador.h>
 

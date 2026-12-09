@@ -116,3 +116,16 @@ const Datos_esqueleto& Gestor::obt_esqueleto(Esqueleto id) const
   }
   return m_esqueletos[id.valor];
 }
+
+Fuente Gestor::crear_fuente(const std::string& ruta_json, const std::string& ruta_png)
+{
+  m_fuentes.emplace_back(ruta_json, ruta_png, *this);
+  return Fuente{ static_cast<std::uint32_t>(m_fuentes.size() - 1) };
+}
+
+const Datos_fuente& Gestor::obt_fuente(Fuente id) const
+{
+  if (!id.valido() || id.valor >= m_fuentes.size())
+    throw std::runtime_error("Gestor: Id_fuente invalido");
+  return m_fuentes[id.valor];
+}

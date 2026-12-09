@@ -11,8 +11,7 @@
 #include <Matematica.h>
 
 Juego::Juego(Gestor& gestor, Escena& escena, Camara& camara, Audio& audio, GLFWwindow* ventana)
-  : m_gestor(gestor), m_escena(escena), m_camara(camara), m_audio(audio), m_ventana(ventana),
-    m_fuente("fuentes/unispace.json", "fuentes/unispace.png", gestor)
+  : m_gestor(gestor), m_escena(escena), m_camara(camara), m_audio(audio), m_ventana(ventana)
 {
 }
 
@@ -20,6 +19,8 @@ void Juego::iniciar()
 {
   Gestor& gestor = m_gestor;
   Escena& escena = m_escena;
+
+  m_fuente = gestor.crear_fuente("fuentes/unispace.json", "fuentes/unispace.png");
 
   m_ancla_camara = escena.crear_nodo();
 
@@ -178,23 +179,26 @@ void Juego::iniciar()
     }
   }
 
-  // --- Texto 3D en el mundo ---
-  Malla malla_hola = m_fuente.crear_malla_texto("Hola mundo Ásdruel Ñoñö", 1.0f, gestor);
-  Texto texto = escena.crear_texto(malla_hola, m_fuente.obtener_material());
+  // --- Texto ---
+  const Datos_fuente& fuente = gestor.obt_fuente(m_fuente);
+
+  // Texto 3D en el mundo
+  Malla malla_hola = fuente.crear_malla_texto("Hola mundo Ásdruel Ñoñö", 1.0f, gestor);
+  Texto texto = escena.crear_texto(malla_hola, m_fuente);
   escena.posicionar(texto, {-3.0f, 2.0f, 0.0f});
   escena.tinturar(texto, {1.0f, 1.0f, 0.0f, 1.0f});
 
-  // --- Texto HUD fijo ---
-  Malla malla_hud = m_fuente.crear_malla_texto("Hola HUD", 24.0f, gestor);
-  m_texto_hud = escena.crear_texto_hud(malla_hud, m_fuente.obtener_material());
+  // Texto HUD fijo
+  Malla malla_hud = fuente.crear_malla_texto("Hola HUD", 24.0f, gestor);
+  m_texto_hud = escena.crear_texto_hud(malla_hud, m_fuente);
 
-  // --- Texto HUD que cambia (FPS) ---
-  m_malla_fps = m_fuente.crear_malla_texto_dinamico(32, gestor);
-  m_texto_fps = escena.crear_texto_hud(m_malla_fps, m_fuente.obtener_material());
+  // Texto HUD que cambia (FPS)
+  m_malla_fps = fuente.crear_malla_texto_dinamico(32, gestor);
+  m_texto_fps = escena.crear_texto_hud(m_malla_fps, m_fuente);
 
-  // --- Texto HUD del cursor ---
-  m_malla_cursor = m_fuente.crear_malla_texto_dinamico(32, gestor);
-  m_texto_cursor = escena.crear_texto_hud(m_malla_cursor, m_fuente.obtener_material());
+  // Texto HUD del cursor
+  m_malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
+  m_texto_cursor = escena.crear_texto_hud(m_malla_cursor, m_fuente);
   escena.posicionar(m_texto_cursor, {50.0f, 22.0f, 0.0f});
 
   // --- Audio ---
@@ -218,7 +222,7 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
                                           "  Y: " + std::to_string(static_cast<int>(raton_y));
   if (cadena_nueva_cursor != m_cadena_ultima_cursor)
   {
-    m_fuente.actualizar_malla_texto(m_malla_cursor, cadena_nueva_cursor, 24.0f, m_gestor);
+    m_gestor.obt_fuente(m_fuente).actualizar_malla_texto(m_malla_cursor, cadena_nueva_cursor, 24.0f, m_gestor);
     m_cadena_ultima_cursor = cadena_nueva_cursor;
   }
 
@@ -254,7 +258,7 @@ void Juego::mostrar_fps(double fps)
 
   if (m_cadena_ultima_fps != cadena_nueva)
   {
-    m_fuente.actualizar_malla_texto(m_malla_fps, cadena_nueva, 24.0f, m_gestor);
+    m_gestor.obt_fuente(m_fuente).actualizar_malla_texto(m_malla_fps, cadena_nueva, 24.0f, m_gestor);
     m_cadena_ultima_fps = cadena_nueva;
   }
 }

@@ -7,6 +7,7 @@
 #include <Id.h>
 #include <Matematica.h>
 #include <map>
+#include <Tabla_texto.h>
 
 // nodo original -> nodo copia (lo devuelve Escena::clonar)
 using Mapa_nodos = std::map<std::uint32_t, std::uint32_t>;
@@ -17,8 +18,8 @@ class Escena
 
     // Lectura de las tablas de dibujo (solo const: no se pueden modificar desde fuera)
     const Tabla_modelo& obt_modelos() const     { return m_modelos; }       // shader principal
-    const Tabla_modelo& obt_textos() const     { return m_textos; }       // texto en el mundo (cámara)
-    const Tabla_modelo& obt_textos_hud() const { return m_textos_hud; }   // texto de pantalla (ortográfica)
+    const Tabla_texto& obt_textos() const     { return m_textos; }       // texto en el mundo (cámara)
+    const Tabla_texto& obt_textos_hud() const { return m_textos_hud; }   // texto de pantalla (ortográfica)
     const Tabla_modelo& obt_formas_hud() const { return m_formas_hud; }   // formas de pantalla (ortográfica, shader principal)
     const Tabla_piel& obt_pieles() const { return m_pieles; }
 
@@ -83,6 +84,12 @@ class Escena
     Nodo obt_nodo(Texto id) const; 
     Nodo obt_nodo(Texto_hud id) const; 
     Nodo obt_nodo(Forma_hud id) const;
+
+    Texto crear_texto(Malla malla, Fuente fuente, Nodo padre = Nodo{});
+    Texto_hud crear_texto_hud(Malla malla, Fuente fuente, Nodo padre = Nodo{});
+
+
+
   private:
 
     // Copia solo nodos y transformaciones (sin entradas de dibujo) y rellena 'mapa'.
@@ -91,8 +98,8 @@ class Escena
 
     Tabla_nodo m_nodos;
     Tabla_modelo m_modelos;
-    Tabla_modelo m_textos;
-    Tabla_modelo m_textos_hud;
+    Tabla_texto m_textos;
+    Tabla_texto m_textos_hud;
     Tabla_modelo m_formas_hud;
     Tabla_piel m_pieles;
 };

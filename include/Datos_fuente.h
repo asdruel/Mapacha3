@@ -10,21 +10,24 @@ class Gestor;
 
 // Una fuente MSDF: atlas (png) + métricas de glifos (json de msdf-atlas-gen).
 // Se carga UNA vez; muchos textos la comparten.
-class Fuente
+class Datos_fuente
 {
   public:
-    Fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor);
+    Datos_fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor);
 
     // Crea la malla de un texto. 'tamano' = alto de 1 em en unidades del mundo.
     // Soporta '\n' y UTF-8. Lanza std::runtime_error si no hay nada dibujable.
     Malla crear_malla_texto(const std::string& texto, float tamano, Gestor& gestor) const;
 
     // Material compartido por todos los textos de esta fuente
-    Material obtener_material() const { return m_material; }
 
     Malla crear_malla_texto_dinamico(int max_caracteres, Gestor& gestor) const;
 
     void actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const;
+
+    Textura obt_atlas() const { return m_atlas; }
+    float   obt_rango_px() const { return m_rango_px; }
+
 
 
   private:
@@ -46,5 +49,5 @@ class Fuente
     std::unordered_map<std::uint64_t, float> m_kerning;   // (a << 32 | b) -> ajuste en em
     float    m_altura_linea = 1.0f;
     Textura  m_atlas;
-    Material m_material;
+    float   m_rango_px = 0.0f;
 };

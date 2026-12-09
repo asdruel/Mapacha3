@@ -8,6 +8,7 @@
 #include "Textura_openGL.h"
 #include <Malla_openGL.h>
 #include "Animacion.h"
+#include "Datos_fuente.h"
 
 class Gestor
 {
@@ -43,11 +44,16 @@ public:
     // Lanza std::runtime_error si el id no es válido.
     const Datos_esqueleto& obt_esqueleto(Esqueleto id) const;
 
+    Fuente crear_fuente(const std::string& ruta_json, const std::string& ruta_png);
+    const Datos_fuente& obt_fuente(Fuente id) const;
+    
+
 private:
     std::vector<Textura_openGL> m_texturas;
     std::vector<Malla_openGL> m_mallas;
     std::vector<Datos_material> m_materiales;
     std::vector<Clip_animacion> m_animaciones;
     std::vector<Datos_esqueleto> m_esqueletos;
+    std::vector<Datos_fuente> m_fuentes;
 
 };

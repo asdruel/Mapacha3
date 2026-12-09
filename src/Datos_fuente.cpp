@@ -1,7 +1,6 @@
-#include <Fuente.h>
+#include <Datos_fuente.h>
 
 #include <Archivo.h>
-#include <Datos_material.h>
 #include <Formulario.h>
 #include <Gestor.h>
 #include <lib/json.hpp> 
@@ -32,9 +31,11 @@ namespace
   }
 }
 
-Fuente::Fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor)
+Datos_fuente::Datos_fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor)
 {
   float rango_px = 0.0f;
+
+  m_rango_px = rango_px;
 
   try
   {
@@ -93,14 +94,9 @@ Fuente::Fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor
 
   // El atlas son DATOS, no color: Formulario_textura::atlas() (sin sRGB, sin mipmaps, BORDE)
   m_atlas = gestor.crear_textura(ruta_png, Formulario_textura::atlas());
-
-  Datos_material datos;
-  datos.agregar_textura_color(m_atlas);
-  datos.definir_rango_msdf(rango_px);
-  m_material = gestor.crear_material(datos);
 }
 
-const Fuente::Glifo* Fuente::buscar(std::uint32_t codigo) const
+const Datos_fuente::Glifo* Datos_fuente::buscar(std::uint32_t codigo) const
 {
   auto it = m_glifos.find(codigo);
   if (it != m_glifos.end()) return &it->second;
@@ -109,13 +105,13 @@ const Fuente::Glifo* Fuente::buscar(std::uint32_t codigo) const
   return (it != m_glifos.end()) ? &it->second : nullptr;
 }
 
-float Fuente::kerning(std::uint32_t a, std::uint32_t b) const
+float Datos_fuente::kerning(std::uint32_t a, std::uint32_t b) const
 {
   auto it = m_kerning.find((static_cast<std::uint64_t>(a) << 32) | b);
   return (it != m_kerning.end()) ? it->second : 0.0f;
 }
 
-Malla Fuente::crear_malla_texto(const std::string& texto, float tamano, Gestor& gestor) const
+Malla Datos_fuente::crear_malla_texto(const std::string& texto, float tamano, Gestor& gestor) const
 {
   std::vector<float> vertices;      // [px py pz  u v] por vértice
   std::vector<unsigned int> indices;
@@ -129,7 +125,7 @@ Malla Fuente::crear_malla_texto(const std::string& texto, float tamano, Gestor& 
   return gestor.crear_malla(vertices, indices, formulario);
 }
 
-void Fuente::generar_geometria(const std::string& texto, float tamano,
+void Datos_fuente::generar_geometria(const std::string& texto, float tamano,
                        std::vector<float>& vertices, std::vector<unsigned int>& indices) const
 {
   float cursor_x = 0.0f;
@@ -180,7 +176,7 @@ void Fuente::generar_geometria(const std::string& texto, float tamano,
   }
 }
 
-Malla Fuente::crear_malla_texto_dinamico(int max_caracteres, Gestor& gestor) const
+Malla Datos_fuente::crear_malla_texto_dinamico(int max_caracteres, Gestor& gestor) const
 {
   std::vector<float> v(max_caracteres * 4 * 5, 0.0f);          // 4 vértices x 5 floats por letra
   std::vector<unsigned int> i(max_caracteres * 6, 0u);         // 6 índices por letra
@@ -193,7 +189,7 @@ Malla Fuente::crear_malla_texto_dinamico(int max_caracteres, Gestor& gestor) con
   return malla;
 }
 
-void Fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
+void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
 {
   std::vector<float> v;
   std::vector<unsigned int> i;

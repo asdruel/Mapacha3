@@ -255,7 +255,7 @@ int main()
     }
 
     // --- Texto ---
-    Fuente fuente("fuentes/unispace.json", "fuentes/unispace.png", gestor);
+    Datos_fuente fuente("fuentes/unispace.json", "fuentes/unispace.png", gestor);
 
     // Texto 3D en el mundo
     Malla malla_hola = fuente.crear_malla_texto("Hola mundo Ásdruel Ñoñö", 1.0f, gestor);

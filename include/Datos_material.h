@@ -54,12 +54,8 @@ class Datos_material
     Textura obtener_textura_color() const { return textura_color; }
     Textura obtener_textura_emisiva() const { return textura_emisiva; }
 
-    void  definir_rango_msdf(float rango_px) { rango_msdf = rango_px; }
-    float obtener_rango_msdf() const { return rango_msdf; }
 
   private:
-
-    float rango_msdf = 0.0f;   // 0 = no es un atlas MSDF
 
     Mate::Color color;
 

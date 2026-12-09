@@ -13,17 +13,6 @@ Modelo Escena::crear_modelo(Malla malla, Nodo padre, Material material)
   return m_modelos.agregar(nodo, malla, material);
 }
 
-Texto Escena::crear_texto(Malla malla, Material material, Nodo padre)
-{
-  const Nodo nodo = crear_nodo(padre);
-  return Texto{ m_textos.agregar(nodo, malla, material).valor };
-}
-
-Texto_hud Escena::crear_texto_hud(Malla malla, Material material, Nodo padre)
-{
-  const Nodo nodo = crear_nodo(padre);
-  return Texto_hud{ m_textos_hud.agregar(nodo, malla, material).valor };
-}
 
 Forma_hud Escena::crear_forma_hud(Malla malla, Material material, Nodo padre)
 {
@@ -50,16 +39,6 @@ void Escena::actualizar_paletas(const Gestor& gestor)
 void Escena::tinturar(Modelo id, const Mate::Color& c)
 {
   m_modelos.tintar(id, c);
-}
-
-void Escena::tinturar(Texto id, const Mate::Color& c)
-{
-  m_textos.tintar(Modelo{ id.valor }, c);
-}
-
-void Escena::tinturar(Texto_hud id, const Mate::Color& c)
-{
-  m_textos_hud.tintar(Modelo{ id.valor }, c);
 }
 
 void Escena::tinturar(Forma_hud id, const Mate::Color& c)
@@ -121,8 +100,8 @@ Nodo Escena::clonar(Nodo origen, Nodo padre, Mapa_nodos& mapa)
     const Nodo nodo_destino{ par.second };
 
     m_modelos.copiar_nodo(nodo_origen, nodo_destino, piel_para_copia);
-    m_textos.copiar_nodo(nodo_origen, nodo_destino, piel_para_copia);
-    m_textos_hud.copiar_nodo(nodo_origen, nodo_destino, piel_para_copia);
+    m_textos.copiar_nodo(nodo_origen, nodo_destino);
+    m_textos_hud.copiar_nodo(nodo_origen, nodo_destino);
     m_formas_hud.copiar_nodo(nodo_origen, nodo_destino, piel_para_copia);
   }
 
@@ -205,3 +184,21 @@ void Escena::mostrar(Nodo id, bool valor)              { m_nodos.mostrar(id, val
 
 const std::array<std::array<float, 4>, 4>& Escena::obt_matriz(Nodo id) const { return m_nodos.obt_matriz(id); }
 bool Escena::obt_visibilidad(Nodo id) const          { return m_nodos.obt_visibilidad(id); }
+
+
+
+// Escena.cpp
+Texto Escena::crear_texto(Malla malla, Fuente fuente, Nodo padre)
+{
+  const Nodo nodo = crear_nodo(padre);
+  return m_textos.agregar(nodo, malla, fuente);
+}
+
+Texto_hud Escena::crear_texto_hud(Malla malla, Fuente fuente, Nodo padre)
+{
+  const Nodo nodo = crear_nodo(padre);
+  return Texto_hud{ m_textos_hud.agregar(nodo, malla, fuente).valor };
+}
+
+void Escena::tinturar(Texto id, const Mate::Color& c)     { m_textos.tintar(id, c); }
+void Escena::tinturar(Texto_hud id, const Mate::Color& c) { m_textos_hud.tintar(Texto{ id.valor }, c); }

@@ -118,7 +118,7 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
 }
 
 void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& gestor, const Shader_openGL& shader_texto,
-                                  const Tabla_modelo& tabla,
+                                  const Tabla_texto& tabla,
                                   const std::array<std::array<float, 4>, 4>& matriz) const
 {
   for (std::uint32_t k = 0; k < tabla.obt_cantidad(); k++)
@@ -126,14 +126,13 @@ void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& ges
     const Nodo nodo = tabla.obt_nodo(k);
     if (!escena.obt_visibilidad(nodo)) continue;
 
-    const Datos_material& m = gestor.obt_material(tabla.obt_material(k));
-    const auto& c = m.obtener_color();
-    const auto& t = tabla.obt_tinte(k);
+    const Datos_fuente& f = gestor.obt_fuente(tabla.obt_fuente(k));
+    const auto& c = tabla.obt_color(k);
 
-    gestor.obt_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
+    gestor.obt_textura(f.obt_atlas()).activar(Datos_material::RANURA_COLOR);
     shader_texto.enviar_int("u_atlas", Datos_material::RANURA_COLOR);
-    shader_texto.enviar_v4("u_color", { c.r * t.r, c.g * t.g, c.b * t.b, c.a * t.a });
-    shader_texto.enviar_float("u_rango_px", m.obtener_rango_msdf());
+    shader_texto.enviar_v4("u_color", { c.r, c.g, c.b, c.a });
+    shader_texto.enviar_float("u_rango_px", f.obt_rango_px());
     shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.obt_matriz(nodo)));
 
     gestor.obt_malla(tabla.obt_malla(k)).dibujar();

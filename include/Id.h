@@ -58,6 +58,12 @@ struct Piel
   bool valido() const { return valor != ID_INVALIDO; }
 };
 
+struct Fuente
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
 struct Animacion
 {
   std::uint32_t valor = ID_INVALIDO;   // inválido hasta que el Gestor asigne uno
