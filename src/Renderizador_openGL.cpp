@@ -24,7 +24,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   shader.activar();
   m_transparentes.clear();
 
-  const Tabla_modelo& t = escena.mallas();
+  const Tabla_modelo& t = escena.obt_modelos();
   for (std::uint32_t k = 0; k < t.obt_cantidad(); k++)
   {
     if (!escena.obt_visibilidad(t.obt_nodo(k))) continue;
@@ -62,14 +62,14 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   shader_texto.activar();
-  dibujar_textos(escena, gestor, shader_texto, escena.textos(), vp);
+  dibujar_textos(escena, gestor, shader_texto, escena.obt_textos(), vp);
 
   glDisable(GL_DEPTH_TEST);
   const auto ortho = Mate::obt_m_ortografica(0.0f, ancho, 0.0f, alto, -1.0f, 1.0f);
 
   // Formas del HUD (shader principal, sin depth). Van primero para que el texto quede encima.
   shader.activar();
-  const Tabla_modelo& formas = escena.formas_hud();
+  const Tabla_modelo& formas = escena.obt_formas_hud();
   for (std::uint32_t k = 0; k < formas.obt_cantidad(); k++)
   {
     if (!escena.obt_visibilidad(formas.obt_nodo(k))) continue;
@@ -78,7 +78,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
 
   // Textos del HUD
   shader_texto.activar();
-  dibujar_textos(escena, gestor, shader_texto, escena.textos_hud(), ortho);
+  dibujar_textos(escena, gestor, shader_texto, escena.obt_textos_hud(), ortho);
   glEnable(GL_DEPTH_TEST);
 
   glDisable(GL_BLEND);
@@ -92,13 +92,13 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
 
   // Con skin solo si la entrada tiene fila y la paleta cabe en el shader
   const bool con_skin = (fila.valido() &&
-                        !escena.skins().obt_paleta(fila).empty() &&
-                        escena.skins().obt_paleta(fila).size() <= MAX_HUESOS);
+                        !escena.obt_pieles().obt_paleta(fila).empty() &&
+                        escena.obt_pieles().obt_paleta(fila).size() <= MAX_HUESOS);
 
   if (con_skin)
   {
     // La paleta ya está en espacio mundo: no se multiplica por la matriz de la malla
-    const auto& paleta = escena.skins().obt_paleta(fila);
+    const auto& paleta = escena.obt_pieles().obt_paleta(fila);
 
     shader.enviar_int("u_skinning", 1);
     shader.enviar_m4_arreglo("u_huesos", paleta.data(), paleta.size());

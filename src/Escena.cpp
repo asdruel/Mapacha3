@@ -7,14 +7,6 @@ Nodo Escena::crear_nodo(Nodo padre)
   return m_nodos.agregar(padre);   // padre.valor ya es ID_INVALIDO si no hay padre
 }
 
-/*
-Nodo Escena::crear_modelo(Malla malla, Nodo padre, Material material)
-{
-  const Nodo id = crear_nodo(padre);
-  m_mallas.agregar(id.valor, malla, material);
-  return id;
-}
-*/
 Modelo Escena::crear_modelo(Malla malla, Nodo padre, Material material)
 {
   const Nodo nodo = crear_nodo(padre);
@@ -47,23 +39,13 @@ Modelo Escena::agregar_malla(Nodo nodo, Malla malla, Material material, Piel pie
 
 Piel Escena::crear_piel(Esqueleto esqueleto, std::vector<Nodo> nodos_instancia)
 {
-  return m_skins.agregar(esqueleto, std::move(nodos_instancia));
+  return m_pieles.agregar(esqueleto, std::move(nodos_instancia));
 }
 
 void Escena::actualizar_paletas(const Gestor& gestor)
 {
-  m_skins.actualizar_paletas(*this, gestor);
+  m_pieles.actualizar_paletas(*this, gestor);
 }
-
-/*
-void Escena::tinturar(Nodo id, const Mate::Color& c)
-{
-  m_mallas.tintar_nodo(id.valor, c);
-  m_textos.tintar_nodo(id.valor, c);
-  m_textos_hud.tintar_nodo(id.valor, c);
-  m_formas_hud.tintar_nodo(id.valor, c);
-}
-  */
 
 void Escena::tinturar(Modelo id, const Mate::Color& c)
 {
@@ -120,14 +102,14 @@ Nodo Escena::clonar(Nodo origen, Nodo padre, Mapa_nodos& mapa)
     auto it = pieles_nuevas.find(original.valor);
     if (it != pieles_nuevas.end()) return it->second;
 
-    std::vector<Nodo> nodos_copia = m_skins.obt_nodos(original);   // copia del mapeo original
+    std::vector<Nodo> nodos_copia = m_pieles.obt_nodos(original);   // copia del mapeo original
     for (Nodo& m : nodos_copia)
     {
       auto p = mapa.find(m.valor);
       if (p != mapa.end()) m = Nodo{ p->second };
     }
 
-    const Piel nueva = m_skins.agregar(m_skins.obt_esqueleto(original), std::move(nodos_copia));
+    const Piel nueva = m_pieles.agregar(m_pieles.obt_esqueleto(original), std::move(nodos_copia));
     pieles_nuevas[original.valor] = nueva;
     return nueva;
   };

@@ -16,10 +16,11 @@ class Escena
   public:
 
     // Lectura de las tablas de dibujo (solo const: no se pueden modificar desde fuera)
-    const Tabla_modelo& mallas() const     { return m_modelos; }       // shader principal
-    const Tabla_modelo& textos() const     { return m_textos; }       // texto en el mundo (cámara)
-    const Tabla_modelo& textos_hud() const { return m_textos_hud; }   // texto de pantalla (ortográfica)
-    const Tabla_modelo& formas_hud() const { return m_formas_hud; }   // formas de pantalla (ortográfica, shader principal)
+    const Tabla_modelo& obt_modelos() const     { return m_modelos; }       // shader principal
+    const Tabla_modelo& obt_textos() const     { return m_textos; }       // texto en el mundo (cámara)
+    const Tabla_modelo& obt_textos_hud() const { return m_textos_hud; }   // texto de pantalla (ortográfica)
+    const Tabla_modelo& obt_formas_hud() const { return m_formas_hud; }   // formas de pantalla (ortográfica, shader principal)
+    const Tabla_piel& obt_pieles() const { return m_pieles; }
 
     // Crea un nodo vacío (solo transformación). El padre debe existir ya.
     Nodo crear_nodo(Nodo padre = Nodo{});
@@ -39,8 +40,6 @@ class Escena
     // Recalcula las paletas de todas las instancias con esqueleto.
     // Llamar DESPUÉS de actualizar_matrices().
     void actualizar_paletas(const Gestor& gestor);
-
-    const Tabla_piel& skins() const { return m_skins; }
 
     // Cambia el tinte de todas las entradas de dibujo del nodo (recorre las tablas: no usar cada frame)
     void tinturar(Modelo id, const Mate::Color& c);
@@ -95,5 +94,5 @@ class Escena
     Tabla_modelo m_textos;
     Tabla_modelo m_textos_hud;
     Tabla_modelo m_formas_hud;
-    Tabla_piel m_skins;
+    Tabla_piel m_pieles;
 };
