@@ -42,13 +42,13 @@ class Tabla_nodo
 
   private:
     std::vector<std::uint32_t> m_padre;
+    std::vector<std::uint32_t> m_primer_hijo;
+    std::vector<std::uint32_t> m_ultimo_hijo;        // solo sirve para añadir al final en O(1)
+    std::vector<std::uint32_t> m_siguiente_hermano;
     std::vector<Mate::Trio> m_pos;
     std::vector<Mate::Cuate> m_giro;     // identidad = (0,0,0,1)
     std::vector<Mate::Trio> m_escala;   // por defecto (1,1,1)
     std::vector<std::array<std::array<float, 4>, 4>> m_matriz;   // matriz mundo
     std::vector<std::uint8_t> m_sucio;
     std::vector<std::uint8_t> m_visible;
-    std::vector<std::uint32_t> m_primer_hijo;
-    std::vector<std::uint32_t> m_ultimo_hijo;        // solo sirve para añadir al final en O(1)
-    std::vector<std::uint32_t> m_siguiente_hermano;
 };

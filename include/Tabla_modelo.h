@@ -43,12 +43,13 @@ class Tabla_modelo
 
   private:
     std::vector<std::uint32_t> m_nodo;
+    std::vector<std::uint32_t> m_siguiente_entrada;   // por entrada: la siguiente entrada del MISMO nodo
+    std::vector<std::uint32_t> m_primera_entrada;     // por nodo: su primera entrada
+    std::vector<std::uint32_t> m_ultima_entrada; 
     std::vector<Malla> m_malla;
     std::vector<Material> m_material;
     std::vector<Mate::Color> m_tinte;
     std::vector<std::uint32_t> m_skin;
 
-    std::vector<std::uint32_t> m_siguiente_entrada;   // por entrada: la siguiente entrada del MISMO nodo
-    std::vector<std::uint32_t> m_primera_entrada;     // por nodo: su primera entrada
-    std::vector<std::uint32_t> m_ultima_entrada; 
+ 
 };
