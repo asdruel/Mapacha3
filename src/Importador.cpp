@@ -250,14 +250,14 @@ namespace
     // Malla con skin que espera a que el mapeo de nodos esté completo para registrarse
     struct Dibujo_pendiente
     {
-      Modelo      nodo;
+      Nodo      nodo;
       Malla       malla;
       Material    material;
       std::size_t skin;   // índice del cgltf_skin
     };
     std::vector<Dibujo_pendiente> dibujos_con_skin;
 
-    std::vector<Modelo>    nodos_modelo;          // nodo glTF -> Modelo creado (inválido si no se creó)
+    std::vector<Nodo>    nodos_modelo;          // nodo glTF -> Modelo creado (inválido si no se creó)
     std::vector<Animacion> animaciones_creadas;   // una por cada cgltf_animation
     std::vector<Esqueleto> esqueletos_creados;    // uno por cada cgltf_skin
 
@@ -981,7 +981,7 @@ namespace
     // -----------------------------------------------------------
     // NODOS: crea el nodo y baja recursivamente por sus hijos
     // -----------------------------------------------------------
-    void crear_nodo(const cgltf_node* nodo, Modelo padre, int profundidad)
+    void crear_nodo(const cgltf_node* nodo, Nodo padre, int profundidad)
     {
       const std::size_t indice = cgltf_node_index(datos, nodo);
       const std::string donde = "node[" + a_texto(indice) + "] " + nombre_de(nodo->name);
@@ -1002,7 +1002,7 @@ namespace
       leer_transformacion(*nodo, donde, pos, rot, esc);
 
       // El nodo nace con su transformación (el padre ya existe: id menor que el hijo)
-      const Modelo este = escena.crear_nodo(padre);
+      const Nodo este = escena.crear_nodo(padre);
       escena.posicionar(este, pos);
       escena.orientar(este, rot);
       escena.escalar(este, esc);
@@ -1049,7 +1049,7 @@ namespace
           if (!id_malla.valido()) continue;
 
           const InfoMaterial* info = info_de(prim);
-          const Modelo hijo = escena.crear_nodo(este);
+          const Nodo hijo = escena.crear_nodo(este);
 
           const Material material = info ? info->id : Material{};
           if (tiene_skin) dibujos_con_skin.push_back({ hijo, id_malla, material, indice_skin });
@@ -1246,21 +1246,21 @@ namespace
     // -----------------------------------------------------------
     void registrar_skins()
     {
-      std::vector<std::uint32_t> fila_de_skin(esqueletos_creados.size(), ID_INVALIDO);
+      std::vector<Piel> piel_de_skin(esqueletos_creados.size());   // Piel{} nace inválida
 
       for (const Dibujo_pendiente& d : dibujos_con_skin)
       {
-        if (fila_de_skin[d.skin] == ID_INVALIDO)
-          fila_de_skin[d.skin] = escena.crear_piel(esqueletos_creados[d.skin], nodos_modelo);
+        if (!piel_de_skin[d.skin].valido())
+          piel_de_skin[d.skin] = escena.crear_piel(esqueletos_creados[d.skin], nodos_modelo);
 
-        escena.agregar_malla(d.nodo, d.malla, d.material, fila_de_skin[d.skin]);
+        escena.agregar_malla(d.nodo, d.malla, d.material, piel_de_skin[d.skin]);
       }
     }
 
     // -----------------------------------------------------------
     // Punto de entrada del trabajo
     // -----------------------------------------------------------
-    Modelo ejecutar(Modelo padre)
+    Nodo ejecutar(Nodo padre)
     {
       if (datos->meshes_count == 0) avisos.agregar("El archivo no contiene mallas", ruta);
       if (datos->nodes_count == 0)  avisos.agregar("El archivo no contiene nodos", ruta);
@@ -1277,11 +1277,11 @@ namespace
                        " de " + a_texto(datos->scenes_count));
 
       // Nodo raíz vacío: el "manubrio" de todo el objeto importado
-      const Modelo raiz = escena.crear_nodo(padre);
+      const Nodo raiz = escena.crear_nodo(padre);
       n_modelos++;
 
       visitado.assign(datos->nodes_count, false);
-      nodos_modelo.assign(datos->nodes_count, Modelo{});
+      nodos_modelo.assign(datos->nodes_count, Nodo{});
 
       if (escena_gltf)
       {
@@ -1326,7 +1326,7 @@ namespace
 // ===============================================================
 // API pública
 // ===============================================================
-Modelo_importado Importador::cargar_gltf_completo(const std::string& ruta_original, Gestor& gestor, Escena& escena, Modelo padre)
+Modelo_importado Importador::cargar_gltf_completo(const std::string& ruta_original, Gestor& gestor, Escena& escena, Nodo padre)
 {
   const std::string ruta = normalizar_ruta(ruta_original);
   const std::string prefijo = "[Importador] '" + ruta + "': ";
@@ -1426,7 +1426,7 @@ Modelo_importado Importador::cargar_gltf_completo(const std::string& ruta_origin
 
     // 6. Crear materiales, mallas, nodos y animaciones
     Trabajo trabajo(datos.get(), gestor, escena, avisos, ruta);
-    const Modelo raiz = trabajo.ejecutar(padre);
+    const Nodo raiz = trabajo.ejecutar(padre);
 
     avisos.imprimir_resumen(ruta);
     std::cout << "[Importador] '" << ruta << "': OK -> "
@@ -1454,12 +1454,12 @@ Modelo_importado Importador::cargar_gltf_completo(const std::string& ruta_origin
 }
 
 // Envoltura de siempre: solo devuelve la raíz
-Modelo Importador::cargar_gltf(const std::string& ruta, Gestor& gestor, Escena& escena, Modelo padre)
+Nodo Importador::cargar_gltf(const std::string& ruta, Gestor& gestor, Escena& escena, Nodo padre)
 {
   return cargar_gltf_completo(ruta, gestor, escena, padre).raiz;
 }
 
-Modelo_importado Importador::clonar_modelo(const Modelo_importado& origen, Escena& escena, Modelo padre)
+Modelo_importado Importador::clonar_modelo(const Modelo_importado& origen, Escena& escena, Nodo padre)
 {
   Mapa_nodos mapa;
 
@@ -1470,10 +1470,10 @@ Modelo_importado Importador::clonar_modelo(const Modelo_importado& origen, Escen
 
   // nodo glTF i -> nodo de la copia (inválido si ese nodo no se importó)
   copia.nodos.reserve(origen.nodos.size());
-  for (const Modelo& m : origen.nodos)
+  for (const Nodo& m : origen.nodos)
   {
     auto it = mapa.find(m.valor);
-    copia.nodos.push_back(it != mapa.end() ? Modelo{ it->second } : Modelo{});
+    copia.nodos.push_back(it != mapa.end() ? Nodo{ it->second } : Nodo{});
   }
 
   return copia;

@@ -1,7 +1,10 @@
 #pragma once
+
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 #include <array>
-#include <cstdint>
+#include <Id.h>
 #include <Matematica.h>
 // ---------------------------------------------------------------
 // Tabla de nodos: el índice ES el id. Todo nodo tiene una fila aquí.
@@ -15,36 +18,36 @@ class Tabla_nodo
 {
   public:
     // Única forma de crear un nodo. El padre debe existir ya.
-    std::uint32_t agregar(std::uint32_t p);
+    Nodo agregar(Nodo p);
 
     std::size_t obt_cantidad() const { return m_padre.size(); }
 
     // Lectura
-    std::uint32_t obt_padre(std::uint32_t id) const;
-    std::uint32_t obt_primer_hijo(std::uint32_t id) const;
-    std::uint32_t obt_siguiente_hermano(std::uint32_t id) const;
-    const std::array<std::array<float, 4>, 4>& obt_matriz(std::uint32_t id) const;   // matriz mundo
-    bool obt_visibilidad(std::uint32_t id) const;
+    Nodo obt_padre(Nodo id) const;
+    Nodo obt_primer_hijo(Nodo id) const;
+    Nodo obt_siguiente_hermano(Nodo id) const;
+    const std::array<std::array<float, 4>, 4>& obt_matriz(Nodo id) const;   // matriz mundo
+    bool obt_visibilidad(Nodo id) const;
 
     // Escritura de valores de nodos que ya existen
-    void posicionar(std::uint32_t id, const Mate::Trio& p);
-    void trasladar(std::uint32_t id, const Mate::Trio& delta);
-    void escalar(std::uint32_t id, const Mate::Trio& s);
-    void orientar(std::uint32_t id, const Mate::Cuate& q);
-    void rotar(std::uint32_t id, const std::array<float, 3>& eje, float angulo);
-    void mostrar(std::uint32_t id, bool valor);
+    void posicionar(Nodo id, const Mate::Trio& p);
+    void trasladar(Nodo id, const Mate::Trio& delta);
+    void escalar(Nodo id, const Mate::Trio& s);
+    void orientar(Nodo id, const Mate::Cuate& q);
+    void rotar(Nodo id, const std::array<float, 3>& eje, float angulo);
+    void mostrar(Nodo id, bool valor);
 
     // Copia posición, giro, escala y visibilidad (lo usa clonar)
-    void copiar_transformacion(std::uint32_t destino, std::uint32_t origen);
+    void copiar_transformacion(Nodo destino, Nodo origen);
 
     // Pasada: calcula la matriz mundo de los nodos sucios
     void actualizar_matrices();
 
   private:
-    std::vector<std::uint32_t> m_padre;
-    std::vector<std::uint32_t> m_primer_hijo;
-    std::vector<std::uint32_t> m_ultimo_hijo;        // solo sirve para añadir al final en O(1)
-    std::vector<std::uint32_t> m_siguiente_hermano;
+    std::vector<Nodo> m_padre;
+    std::vector<Nodo> m_primer_hijo;
+    std::vector<Nodo> m_ultimo_hijo;        // solo sirve para añadir al final en O(1)
+    std::vector<Nodo> m_siguiente_hermano;
     std::vector<Mate::Trio> m_pos;
     std::vector<Mate::Cuate> m_giro;     // identidad = (0,0,0,1)
     std::vector<Mate::Trio> m_escala;   // por defecto (1,1,1)

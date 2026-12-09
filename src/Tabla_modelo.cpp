@@ -1,36 +1,36 @@
 #include <Tabla_modelo.h>
-#include <assert.h>
+#include <cassert>
 
-void Tabla_modelo::agregar(std::uint32_t n, Malla m, Material mat, Mate::Color c, std::uint32_t skin)
+Modelo Tabla_modelo::agregar(Nodo n, Malla m, Material mat, Mate::Color c, Piel piel)
 {
-  const std::uint32_t k = static_cast<std::uint32_t>(m_nodo.size());   // número de la entrada nueva
+  assert(n.valido());   // un Nodo{} inválido pediría una cantidad enorme de memoria en el resize
+
+  const std::uint32_t k = static_cast<std::uint32_t>(m_nodo.size());
 
   m_nodo.push_back(n);
   m_malla.push_back(m);
   m_material.push_back(mat);
   m_tinte.push_back(c);
-  m_skin.push_back(skin);
-  m_siguiente_entrada.push_back(ID_INVALIDO);   // la entrada nace sin "siguiente"
+  m_skin.push_back(piel);
 
-  // Las columnas por nodo crecen cuando hace falta
-  if (n >= m_primera_entrada.size())
+  // La columna por nodo crece cuando hace falta
+  if (n.valor >= m_modelo_de_nodo.size())
   {
-    m_primera_entrada.resize(n + 1, ID_INVALIDO);
-    m_ultima_entrada.resize(n + 1, ID_INVALIDO);
+    m_modelo_de_nodo.resize(n.valor + 1, Modelo{});
   }
 
-  // Enlaza la entrada nueva al final de la lista de entradas de su nodo
-  if (m_ultima_entrada[n] == ID_INVALIDO) m_primera_entrada[n] = k;               // primera entrada del nodo
-  else                                    m_siguiente_entrada[m_ultima_entrada[n]] = k;   // cuelga de la última
-  m_ultima_entrada[n] = k;
+  // Regla: un nodo, un modelo
+  assert(!m_modelo_de_nodo[n.valor].valido());
+  m_modelo_de_nodo[n.valor] = Modelo{ k };
 
   // Si añades una columna nueva y olvidas rellenarla aquí, esto avisa
   assert(m_malla.size() == m_nodo.size() && m_material.size() == m_nodo.size() &&
-         m_tinte.size() == m_nodo.size() && m_skin.size() == m_nodo.size() &&
-         m_siguiente_entrada.size() == m_nodo.size());
+         m_tinte.size() == m_nodo.size() && m_skin.size() == m_nodo.size());
+
+  return Modelo{ k };
 }
 
-std::uint32_t Tabla_modelo::obt_nodo(std::size_t k) const
+Nodo Tabla_modelo::obt_nodo(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_nodo[k];
@@ -54,35 +54,32 @@ const Mate::Color& Tabla_modelo::obt_tinte(std::size_t k) const
   return m_tinte[k];
 }
 
-std::uint32_t Tabla_modelo::obt_piel(std::size_t k) const
+Piel Tabla_modelo::obt_piel(std::size_t k) const
 {
   assert(k < m_nodo.size());
   return m_skin[k];
 }
 
-void Tabla_modelo::tintar_nodo(std::uint32_t nodo_id, const Mate::Color& c)
+void Tabla_modelo::tintar(Modelo id, const Mate::Color& c)
 {
-  if (nodo_id >= m_primera_entrada.size()) return;   // este nodo nunca tuvo dibujos
-
-  for (std::uint32_t k = m_primera_entrada[nodo_id]; k != ID_INVALIDO; k = m_siguiente_entrada[k])
-  {
-    m_tinte[k] = c;
-  }
+  assert(id.valor < m_tinte.size());
+  m_tinte[id.valor] = c;
 }
 
-void Tabla_modelo::copiar_nodo(std::uint32_t origen, std::uint32_t destino,
-                               const std::function<std::uint32_t(std::uint32_t)>& traducir_skin)
+void Tabla_modelo::copiar_nodo(Nodo origen, Nodo destino,
+                               const std::function<Piel(Piel)>& traducir_piel)
 {
-  if (origen >= m_primera_entrada.size()) return;   // el origen nunca tuvo dibujos
+  if (origen.valor >= m_modelo_de_nodo.size()) return;   // el origen nunca tuvo dibujo
 
-  // Protección: si origen == destino, las entradas nuevas se añadirían a esta misma cadena
-  const std::uint32_t tope = m_ultima_entrada[origen];
-  if (tope == ID_INVALIDO) return;   // el origen no tiene entradas
+  const Modelo m = m_modelo_de_nodo[origen.valor];
+  if (!m.valido()) return;                               // el origen no tiene dibujo
+  const std::uint32_t k = m.valor;
 
-  for (std::uint32_t k = m_primera_entrada[origen]; ; k = m_siguiente_entrada[k])
-  {
-    // Los argumentos se copian antes de entrar a agregar, así que el push_back no los invalida
-    agregar(destino, m_malla[k], m_material[k], m_tinte[k], traducir_skin(m_skin[k]));
-    if (k == tope) break;
-  }
+  // Se copian por valor ANTES de llamar a agregar: el push_back puede reubicar los vectores
+  const Malla         malla    = m_malla[k];
+  const Material      material = m_material[k];
+  const Mate::Color   tinte    = m_tinte[k];
+  const Piel piel     = traducir_piel(m_skin[k]);
+
+  agregar(destino, malla, material, tinte, piel);
 }

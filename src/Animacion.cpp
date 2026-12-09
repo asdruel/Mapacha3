@@ -134,7 +134,7 @@ namespace Muestreo
   }
 }
 
-Reproductor::Reproductor(Animacion c, std::vector<Modelo> n)
+Reproductor::Reproductor(Animacion c, std::vector<Nodo> n)
   : clip(c), nodos(std::move(n))
 {
 }
@@ -188,7 +188,7 @@ void Reproductor::actualizar(float dt, Escena& escena, const Gestor& gestor)
   {
     if (canal.nodo_local >= nodos.size()) continue;
 
-    const Modelo nodo = nodos[canal.nodo_local];
+    const Nodo nodo = nodos[canal.nodo_local];
     if (!nodo.valido()) continue;
 
     switch (canal.propiedad)
@@ -207,7 +207,7 @@ void Reproductor::actualizar(float dt, Escena& escena, const Gestor& gestor)
 }
 
 void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
-                     const std::vector<Modelo>& nodos_instancia,
+                     const std::vector<Nodo>& nodos_instancia,
                      std::vector<std::array<std::array<float, 4>, 4>>& paleta)
 {
   const std::size_t cantidad = esqueleto.huesos.size();

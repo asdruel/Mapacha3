@@ -22,7 +22,37 @@ struct Malla
   bool valido() const { return valor != ID_INVALIDO; }
 };
 
+struct Nodo
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
 struct Modelo
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
+struct Texto
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
+struct Texto_hud
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
+struct Forma_hud
+{
+  std::uint32_t valor = ID_INVALIDO;
+  bool valido() const { return valor != ID_INVALIDO; }
+};
+
+struct Piel
 {
   std::uint32_t valor = ID_INVALIDO;
   bool valido() const { return valor != ID_INVALIDO; }

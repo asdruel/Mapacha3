@@ -70,7 +70,7 @@ class Reproductor
   public:
     // 'nodos' traduce el índice de nodo glTF (nodo_local de cada canal)
     // al Modelo concreto de esta instancia (Modelo_importado::nodos).
-    Reproductor(Animacion clip, std::vector<Modelo> nodos);
+    Reproductor(Animacion clip, std::vector<Nodo> nodos);
 
     void reproducir();    // reanuda (no cambia el tiempo)
     void pausar();        // congela en el tiempo actual
@@ -89,7 +89,7 @@ class Reproductor
 
   private:
     Animacion clip;
-    std::vector<Modelo> nodos;
+    std::vector<Nodo> nodos;
     float tiempo    = 0.0f;
     float velocidad = 1.0f;
     bool  bucle     = true;
@@ -122,5 +122,5 @@ struct Datos_esqueleto
 //  - Si un hueso no existe en la instancia, su matriz queda como identidad.
 //  - 'paleta' se redimensiona; se puede reutilizar el mismo vector cada frame.
 void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
-                     const std::vector<Modelo>& nodos_instancia,
+                     const std::vector<Nodo>& nodos_instancia,
                      std::vector<std::array<std::array<float, 4>, 4>>& paleta);

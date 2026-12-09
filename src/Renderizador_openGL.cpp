@@ -27,7 +27,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   const Tabla_modelo& t = escena.mallas();
   for (std::uint32_t k = 0; k < t.obt_cantidad(); k++)
   {
-    if (!escena.obt_visibilidad(Modelo{t.obt_nodo(k)})) continue;
+    if (!escena.obt_visibilidad(t.obt_nodo(k))) continue;
 
     if (gestor.obt_material(t.obt_material(k)).es_transparente())
       m_transparentes.push_back(k);
@@ -40,7 +40,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   {
     auto profundidad = [&](std::uint32_t k)
     {
-      const auto& m = escena.obt_matriz(Modelo{t.obt_nodo(k)});
+      const auto& m = escena.obt_matriz(t.obt_nodo(k));
       return vp[3][0] * m[0][3] + vp[3][1] * m[1][3] + vp[3][2] * m[2][3] + vp[3][3];
     };
 
@@ -72,7 +72,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   const Tabla_modelo& formas = escena.formas_hud();
   for (std::uint32_t k = 0; k < formas.obt_cantidad(); k++)
   {
-    if (!escena.obt_visibilidad(Modelo{formas.obt_nodo(k)})) continue;
+    if (!escena.obt_visibilidad(formas.obt_nodo(k))) continue;
     dibujar_modelo(escena, gestor, shader, ortho, formas, k);
   }
 
@@ -88,17 +88,17 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
                                   const std::array<std::array<float, 4>, 4>& vp,
                                   const Tabla_modelo& tabla, std::uint32_t k) const
 {
-  const std::uint32_t fila = tabla.obt_piel(k);
+  const Piel fila = tabla.obt_piel(k);
 
   // Con skin solo si la entrada tiene fila y la paleta cabe en el shader
-  const bool con_skin = (fila != ID_INVALIDO) &&
-                        !escena.skins().paleta(fila).empty() &&
-                        escena.skins().paleta(fila).size() <= MAX_HUESOS;
+  const bool con_skin = (fila.valido() &&
+                        !escena.skins().obt_paleta(fila).empty() &&
+                        escena.skins().obt_paleta(fila).size() <= MAX_HUESOS);
 
   if (con_skin)
   {
     // La paleta ya está en espacio mundo: no se multiplica por la matriz de la malla
-    const auto& paleta = escena.skins().paleta(fila);
+    const auto& paleta = escena.skins().obt_paleta(fila);
 
     shader.enviar_int("u_skinning", 1);
     shader.enviar_m4_arreglo("u_huesos", paleta.data(), paleta.size());
@@ -106,7 +106,7 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
   }
   else
   {
-    const auto& mundo = escena.obt_matriz(Modelo{tabla.obt_nodo(k)});
+    const auto& mundo = escena.obt_matriz(tabla.obt_nodo(k));
 
     shader.enviar_int("u_skinning", 0);
     shader.enviar_m4("u_mvp", Mate::x_m_m(vp, mundo));
@@ -123,8 +123,8 @@ void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& ges
 {
   for (std::uint32_t k = 0; k < tabla.obt_cantidad(); k++)
   {
-    const std::uint32_t nodo = tabla.obt_nodo(k);
-    if (!escena.obt_visibilidad(Modelo{nodo})) continue;
+    const Nodo nodo = tabla.obt_nodo(k);
+    if (!escena.obt_visibilidad(nodo)) continue;
 
     const Datos_material& m = gestor.obt_material(tabla.obt_material(k));
     const auto& c = m.obtener_color();
@@ -134,7 +134,7 @@ void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& ges
     shader_texto.enviar_int("u_atlas", Datos_material::RANURA_COLOR);
     shader_texto.enviar_v4("u_color", { c.r * t.r, c.g * t.g, c.b * t.b, c.a * t.a });
     shader_texto.enviar_float("u_rango_px", m.obtener_rango_msdf());
-    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.obt_matriz(Modelo{nodo})));
+    shader_texto.enviar_m4("u_mvp", Mate::x_m_m(matriz, escena.obt_matriz(nodo)));
 
     gestor.obt_malla(tabla.obt_malla(k)).dibujar();
   }

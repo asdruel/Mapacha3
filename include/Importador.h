@@ -10,8 +10,8 @@ class Escena;
 // Resultado de importar un glTF con todo lo que hace falta para animarlo.
 struct Modelo_importado
 {
-  Modelo raiz;                         // el mismo Modelo que devuelve cargar_gltf
-  std::vector<Modelo>    nodos;        // indexado por nodo glTF; Modelo{} (inválido) si no se creó
+  Nodo raiz;                         // el mismo Modelo que devuelve cargar_gltf
+  std::vector<Nodo>    nodos;        // indexado por nodo glTF; Modelo{} (inválido) si no se creó
   std::vector<Animacion> animaciones;  // una por cada animación del archivo, en el mismo orden
   std::vector<Esqueleto> esqueletos;   // uno por cada skin del archivo, en el mismo orden
 };
@@ -38,16 +38,16 @@ namespace Importador
   //    tangentes, mapas normal/metálico, alpha...) => aviso por std::cerr y sigue.
   //
   // Nota: si falla a la mitad, lo ya creado en 'gestor' y 'escena' no se deshace.
-  Modelo cargar_gltf(const std::string& ruta, Gestor& gestor, Escena& escena, Modelo padre = Modelo{});
+  Nodo cargar_gltf(const std::string& ruta, Gestor& gestor, Escena& escena, Nodo padre = Nodo{});
 
   // Igual que cargar_gltf, pero además devuelve el mapeo de nodos glTF -> Modelo
   // y los clips de animación. cargar_gltf es solo una envoltura de esta función.
-  Modelo_importado cargar_gltf_completo(const std::string& ruta, Gestor& gestor, Escena& escena, Modelo padre = Modelo{});
+  Modelo_importado cargar_gltf_completo(const std::string& ruta, Gestor& gestor, Escena& escena, Nodo padre = Nodo{});
 
   // Copia un modelo ya importado (nodos, mallas, skins) y devuelve el Modelo_importado de la copia,
   // con su propio mapeo de nodos, listo para crearle un Reproductor propio.
   // Comparte con el original las mallas, materiales, animaciones y esqueletos (datos).
-  Modelo_importado clonar_modelo(const Modelo_importado& origen, Escena& escena, Modelo padre = Modelo{});
+  Modelo_importado clonar_modelo(const Modelo_importado& origen, Escena& escena, Nodo padre = Nodo{});
 
 
 }

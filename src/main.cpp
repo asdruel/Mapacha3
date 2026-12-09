@@ -90,7 +90,7 @@ int main()
     shader.activar();
     shader.enviar_v3("u_luz_dir", Mate::normalizar({0.5f, 0.8f, 0.6f}));
 
-    Modelo ancla_camara = escena.crear_nodo();
+    Nodo ancla_camara = escena.crear_nodo();
 
     Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
 
@@ -98,7 +98,7 @@ int main()
     datos_hud.definir_sin_luz(true);
     Material material_hud = gestor.crear_material(datos_hud);
 
-    Modelo panel = escena.crear_forma_hud(malla_panel, material_hud);
+    Forma_hud panel = escena.crear_forma_hud(malla_panel, material_hud);
     escena.posicionar(panel, {170.0f, 25.0f + 10.0f, 0.0f});   // esquina inferior izquierda, con margen de 10 px
     escena.tinturar(panel, {0.0f, 0.0f, 0.5f, 1.0f});
 
@@ -106,7 +106,7 @@ int main()
     datos.definir_sin_luz(true);
     Material material_sin_luz = gestor.crear_material(datos);
 
-    Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Modelo{}, material_sin_luz);
+    Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Nodo{}, material_sin_luz);
     escena.posicionar(cubo, {10.0f, 0.0f, -5.0f});
     escena.tinturar(cubo, {1.0f, 0.0f, 0.0f, 1.0f});
 
@@ -116,7 +116,7 @@ int main()
     Material gato_material = gestor.crear_material(datos_gato);
 
     Malla rectangulo = Forma::crear_cubo(1.0f, gestor);
-    Modelo gato = escena.crear_modelo(rectangulo, Modelo{}, gato_material);
+    Modelo gato = escena.crear_modelo(rectangulo, Nodo{}, gato_material);
 
     escena.posicionar(gato, {0.0f, 0.0f, -18.0f});
     escena.escalar(gato, 2.0f);
@@ -128,7 +128,7 @@ int main()
     Material shrek_material = gestor.crear_material(datos_shrek);
 
     Malla cuadrado = Forma::crear_cuadrado(5.0f, gestor);
-    Modelo shrek = escena.crear_modelo(cuadrado, Modelo{}, shrek_material);
+    Modelo shrek = escena.crear_modelo(cuadrado, Nodo{}, shrek_material);
 
     escena.posicionar(shrek, {0.0f, 0.0f, -15.0f});
 
@@ -150,12 +150,12 @@ int main()
     datos_madera.agregar_textura_color(madera);
     Material material_madera = gestor.crear_material(datos_madera);
 
-    Modelo elipse_textura = escena.crear_modelo(id_elipse_smooth, Modelo{}, material_madera);
+    Modelo elipse_textura = escena.crear_modelo(id_elipse_smooth, Nodo{}, material_madera);
     escena.posicionar(elipse_textura, {0.0f, 0.0f, -10.0f});
 
     // --- Jerarquía: nucleo -> torso -> brazos ---
-    Modelo nucleo = escena.crear_nodo();
-    Modelo torso  = escena.crear_nodo(nucleo);
+    Nodo nucleo = escena.crear_nodo();
+    Nodo torso  = escena.crear_nodo(nucleo);
     Modelo brazo  = escena.crear_modelo(id_elipse_flat, torso);
     Modelo brazo2 = escena.crear_modelo(id_elipse_flat, torso);
 
@@ -167,7 +167,7 @@ int main()
     escena.posicionar(brazo2, {-8, 0, 0});
 
     // --- Cuervo ---
-    Modelo cuervo = Importador::cargar_gltf("modelos/scroll/scene.gltf", gestor, escena);
+    Nodo cuervo = Importador::cargar_gltf("modelos/scroll/scene.gltf", gestor, escena);
     escena.escalar(cuervo, 0.02f);
     escena.posicionar(cuervo, {-20, 0, 0});
 
@@ -241,7 +241,7 @@ int main()
     }
 
     // --- Link y sus 100 copias ---
-    Modelo link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
+    Nodo link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
     escena.escalar(link, {0.2f, 0.2f, 0.2f});
 
     const int lado_link = 5;
@@ -249,7 +249,7 @@ int main()
     {
       for (int j = 0; j < lado_link; j++)
       {
-        Modelo copia = (i == 0 && j == 0) ? link : escena.clonar(link);
+        Nodo copia = (i == 0 && j == 0) ? link : escena.clonar(link);
         escena.posicionar(copia, {i * 6.0f, 0.0f, -40.0f - j * 6.0f});
       }
     }
@@ -259,21 +259,21 @@ int main()
 
     // Texto 3D en el mundo
     Malla malla_hola = fuente.crear_malla_texto("Hola mundo Ásdruel Ñoñö", 1.0f, gestor);
-    Modelo texto = escena.crear_texto(malla_hola, fuente.obtener_material());
+    Texto texto = escena.crear_texto(malla_hola, fuente.obtener_material());
     escena.posicionar(texto, {-3.0f, 2.0f, 0.0f});
     escena.tinturar(texto, {1.0f, 1.0f, 0.0f, 1.0f});
 
     // Texto HUD fijo
     Malla malla_hud = fuente.crear_malla_texto("Hola HUD", 24.0f, gestor);
-    Modelo texto_hud = escena.crear_texto_hud(malla_hud, fuente.obtener_material());
+    Texto_hud texto_hud = escena.crear_texto_hud(malla_hud, fuente.obtener_material());
 
     // Texto HUD que cambia (FPS)
     Malla malla_fps = fuente.crear_malla_texto_dinamico(32, gestor);
-    Modelo texto_fps = escena.crear_texto_hud(malla_fps, fuente.obtener_material());
+    Texto_hud texto_fps = escena.crear_texto_hud(malla_fps, fuente.obtener_material());
     std::string cadena_ultima_fps;
 
     Malla malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
-    Modelo texto_cursor = escena.crear_texto_hud(malla_cursor, fuente.obtener_material());
+    Texto_hud texto_cursor = escena.crear_texto_hud(malla_cursor, fuente.obtener_material());
     std::string cadena_ultima_cursor;
 
     escena.posicionar(texto_cursor, {50.0f, 22.0f, 0.0f});

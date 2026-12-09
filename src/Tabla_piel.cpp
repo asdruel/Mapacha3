@@ -3,7 +3,7 @@
 #include <Animacion.h>
 #include <Gestor.h>
 
-std::uint32_t Tabla_piel::agregar(Esqueleto esqueleto, std::vector<Modelo> nodos)
+Piel Tabla_piel::agregar(Esqueleto esqueleto, std::vector<Nodo> nodos)
 {
   m_esqueleto.push_back(esqueleto);
   m_nodos.push_back(std::move(nodos));
@@ -11,25 +11,25 @@ std::uint32_t Tabla_piel::agregar(Esqueleto esqueleto, std::vector<Modelo> nodos
 
   assert(m_nodos.size() == m_esqueleto.size() && m_paleta.size() == m_esqueleto.size());
 
-  return static_cast<std::uint32_t>(m_esqueleto.size() - 1);
+  return Piel{static_cast<std::uint32_t>(m_esqueleto.size() - 1)};
 }
 
-Esqueleto Tabla_piel::esqueleto(std::uint32_t i) const
+Esqueleto Tabla_piel::obt_esqueleto(Piel i) const
 {
-  assert(i < m_esqueleto.size());
-  return m_esqueleto[i];
+  assert(i.valor < m_esqueleto.size());
+  return m_esqueleto[i.valor];
 }
 
-const std::vector<Modelo>& Tabla_piel::nodos(std::uint32_t i) const
+const std::vector<Nodo>& Tabla_piel::obt_nodos(Piel i) const
 {
-  assert(i < m_esqueleto.size());
-  return m_nodos[i];
+  assert(i.valor < m_esqueleto.size());
+  return m_nodos[i.valor];
 }
 
-const std::vector<std::array<std::array<float, 4>, 4>>& Tabla_piel::paleta(std::uint32_t i) const
+const std::vector<std::array<std::array<float, 4>, 4>>& Tabla_piel::obt_paleta(Piel i) const
 {
-  assert(i < m_esqueleto.size());
-  return m_paleta[i];
+  assert(i.valor < m_esqueleto.size());
+  return m_paleta[i.valor];
 }
 
 void Tabla_piel::actualizar_paletas(const Escena& escena, const Gestor& gestor)

@@ -1,8 +1,12 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <vector>
 #include <Id.h>
+
+class Escena;
+class Gestor;
 
 // ---------------------------------------------------------------
 // Tabla de piel: una fila por INSTANCIA animada con esqueleto.
@@ -16,20 +20,20 @@
 class Tabla_piel
 {
   public:
-    // Devuelve el índice de la fila nueva.
-    std::uint32_t agregar(Esqueleto esqueleto, std::vector<Modelo> nodos);
+    // Crea una fila nueva y devuelve su Piel.
+    Piel agregar(Esqueleto esqueleto, std::vector<Nodo> nodos);
 
-    std::size_t cantidad() const { return m_esqueleto.size(); }
+    std::size_t obt_cantidad() const { return m_esqueleto.size(); }
 
-    Esqueleto esqueleto(std::uint32_t i) const;
-    const std::vector<Modelo>& nodos(std::uint32_t i) const;
-    const std::vector<std::array<std::array<float, 4>, 4>>& paleta(std::uint32_t i) const;
+    Esqueleto obt_esqueleto(Piel id) const;
+    const std::vector<Nodo>& obt_nodos(Piel id) const;
+    const std::vector<std::array<std::array<float, 4>, 4>>& obt_paleta(Piel id) const;
 
     // Recalcula la paleta de TODAS las filas. Va después de actualizar_matrices().
-    void actualizar_paletas(const class Escena& escena, const class Gestor& gestor);
+    void actualizar_paletas(const Escena& escena, const Gestor& gestor);
 
   private:
-    std::vector<std::vector<Modelo>> m_nodos;
     std::vector<Esqueleto> m_esqueleto;
+    std::vector<std::vector<Nodo>> m_nodos;
     std::vector<std::vector<std::array<std::array<float, 4>, 4>>> m_paleta;
 };
