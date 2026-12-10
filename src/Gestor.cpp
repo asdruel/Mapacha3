@@ -119,7 +119,10 @@ const Datos_esqueleto& Gestor::obt_esqueleto(Esqueleto id) const
 
 Fuente Gestor::crear_fuente(const std::string& ruta_json, const std::string& ruta_png)
 {
-  m_fuentes.emplace_back(ruta_json, ruta_png, *this);
+  // El atlas son DATOS, no color: Formulario_textura::atlas() (sin sRGB, sin mipmaps, BORDE)
+  const Textura atlas = crear_textura(ruta_png, Formulario_textura::atlas());
+
+  m_fuentes.emplace_back(ruta_json, atlas);
   return Fuente{ static_cast<std::uint32_t>(m_fuentes.size() - 1) };
 }
 

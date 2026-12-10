@@ -32,8 +32,11 @@ class Tabla_piel
     // Recalcula la paleta de TODAS las filas. Va después de actualizar_matrices().
     void actualizar_paletas(const Escena& escena, const Gestor& gestor);
 
+    const std::vector<std::array<std::array<float, 3>, 3>>& obt_paleta_normal(Piel id) const;
+
   private:
     std::vector<Esqueleto> m_esqueleto;
     std::vector<std::vector<Nodo>> m_nodos;
     std::vector<std::vector<std::array<std::array<float, 4>, 4>>> m_paleta;
+    std::vector<std::vector<std::array<std::array<float, 3>, 3>>> m_paleta_normal;
 };

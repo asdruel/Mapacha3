@@ -37,7 +37,8 @@ public:
     void enviar_v3(const std::string& nombre, const std::array<float, 3>& valor) const;
     void enviar_float(const std::string& nombre, float valor) const;
     void enviar_int(const std::string& nombre, int valor) const;
-
+    void enviar_m3_arreglo(const std::string& nombre, 
+                             const std::array<std::array<float, 3>, 3>* matrices, std::size_t cantidad) const;
 private:
     void liberar();
     int  ubicacion(const std::string& nombre) const;

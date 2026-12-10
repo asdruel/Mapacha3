@@ -13,7 +13,8 @@ class Gestor;
 class Datos_fuente
 {
   public:
-    Datos_fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor);
+
+    Datos_fuente(const std::string& ruta_json, Textura atlas);
 
     // Crea la malla de un texto. 'tamano' = alto de 1 em en unidades del mundo.
     // Soporta '\n' y UTF-8. Lanza std::runtime_error si no hay nada dibujable.

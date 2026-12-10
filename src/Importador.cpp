@@ -49,6 +49,31 @@ namespace
 
   std::string a_texto(std::size_t n) { return std::to_string(n); }
 
+  // Traduce las constantes de wrap de glTF a nuestro Formulario_textura
+  Formulario_textura::Envoltura traducir_wrap(int wrap)
+  {
+    switch (wrap)
+    {
+      case 33071: return Formulario_textura::Envoltura::BORDE;
+      case 33648: return Formulario_textura::Envoltura::ESPEJO;
+      default:    return Formulario_textura::Envoltura::REPETIR;   // 10497 o sin especificar
+    }
+  }
+
+  // Traduce un filtro de glTF a CERCANO o LINEAL (los modos *_MIPMAP_* se reducen a su filtro base)
+  Formulario_textura::Filtro traducir_filtro(int filtro)
+  {
+    switch (filtro)
+    {
+      case 9728:   // NEAREST
+      case 9984:   // NEAREST_MIPMAP_NEAREST
+      case 9986:   // NEAREST_MIPMAP_LINEAR
+        return Formulario_textura::Filtro::CERCANO;
+      default:     // 9729, 9985, 9987 o sin especificar
+        return Formulario_textura::Filtro::LINEAL;
+    }
+  }
+
   // Windows usa '\', pero cgltf y Android prefieren '/'
   std::string normalizar_ruta(std::string ruta)
   {
@@ -371,17 +396,14 @@ namespace
 
       const std::size_t indice_imagen = cgltf_image_index(datos, tex->image);
 
-      // El sampler (wrap/filtros) aún no se respeta: Textura_openGL siempre usa REPEAT
-      if (tex->sampler)
-      {
-        const bool wrap_s_ok = (tex->sampler->wrap_s == 0 || tex->sampler->wrap_s == 10497);
-        const bool wrap_t_ok = (tex->sampler->wrap_t == 0 || tex->sampler->wrap_t == 10497);
-        if (!wrap_s_ok || !wrap_t_ok)
-          avisos.agregar("Sampler con wrap distinto de REPEAT (se usa REPEAT)",
-                         donde + " imagen[" + a_texto(indice_imagen) + "]");
-      }
+      // Sampler: índice 0 = "sin sampler" (valores por defecto); k+1 = datos->samplers[k]
+      const std::size_t indice_sampler = tex->sampler ? cgltf_sampler_index(datos, tex->sampler) + 1 : 0;
 
-      const std::uint64_t clave = static_cast<std::uint64_t>(indice_imagen) * 2 + (es_color ? 1 : 0);
+      const std::uint64_t clave = (static_cast<std::uint64_t>(indice_imagen) * 1024 + indice_sampler) * 2
+                                  + (es_color ? 1 : 0);
+
+
+
       auto it = cache_texturas.find(clave);
       if (it != cache_texturas.end()) return it->second;
 
@@ -395,6 +417,15 @@ namespace
       {
         Formulario_textura opciones;
         opciones.es_color = es_color;
+
+        if (tex->sampler)
+        {
+          opciones.envoltura_s    = traducir_wrap(tex->sampler->wrap_s);
+          opciones.envoltura_t    = traducir_wrap(tex->sampler->wrap_t);
+          opciones.filtro_ampliar = traducir_filtro(tex->sampler->mag_filter);
+          opciones.filtro_reducir = traducir_filtro(tex->sampler->min_filter);
+        }
+
         resultado = gestor.crear_textura(bytes, opciones);
       }
       catch (const std::exception& e)

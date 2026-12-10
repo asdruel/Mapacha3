@@ -31,7 +31,8 @@ namespace
   }
 }
 
-Datos_fuente::Datos_fuente(const std::string& ruta_json, const std::string& ruta_png, Gestor& gestor)
+Datos_fuente::Datos_fuente(const std::string& ruta_json, Textura atlas)
+  : m_atlas(atlas)
 {
   float rango_px = 0.0f;
 
@@ -90,9 +91,6 @@ Datos_fuente::Datos_fuente(const std::string& ruta_json, const std::string& ruta
   {
     throw std::runtime_error("Fuente '" + ruta_json + "': " + e.what());
   }
-
-  // El atlas son DATOS, no color: Formulario_textura::atlas() (sin sRGB, sin mipmaps, BORDE)
-  m_atlas = gestor.crear_textura(ruta_png, Formulario_textura::atlas());
 }
 
 const Datos_fuente::Glifo* Datos_fuente::buscar(std::uint32_t codigo) const

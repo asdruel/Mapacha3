@@ -12,6 +12,7 @@ uniform mat3 u_normal;   // matriz para transformar normales (solo sin skin)
 
 uniform int  u_skinning;       // 1 = la malla tiene skin, 0 = no
 uniform mat4 u_huesos[128];    // paleta en espacio mundo. El 128 es MAX_HUESOS (Datos_esqueleto.h)
+uniform mat3 u_huesos_normal[128];
 
 out vec3 v_normal;
 out vec2 v_uv;
@@ -31,7 +32,13 @@ void main()
                   + a_pesos.w * u_huesos[j.w];
 
         posicion = piel * posicion;                // queda en espacio mundo
-        v_normal = mat3(piel) * a_normal;          // vale con escala uniforme; se normaliza en el fragment
+
+        mat3 piel_normal = a_pesos.x * u_huesos_normal[j.x]
+                    + a_pesos.y * u_huesos_normal[j.y]
+                    + a_pesos.z * u_huesos_normal[j.z]
+                    + a_pesos.w * u_huesos_normal[j.w];
+
+        v_normal = piel_normal * a_normal;
     }
     else
     {

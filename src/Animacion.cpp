@@ -206,6 +206,7 @@ void Reproductor::actualizar(float dt, Escena& escena, const Gestor& gestor)
   }
 }
 
+/*
 void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
                      const std::vector<Nodo>& nodos_instancia,
                      std::vector<std::array<std::array<float, 4>, 4>>& paleta)
@@ -224,5 +225,32 @@ void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
     }
 
     paleta[k] = Mate::x_m_m(escena.obt_matriz(nodos_instancia[nodo_gltf]), esqueleto.ibm[k]);
+  }
+}
+
+*/
+
+void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
+                     const std::vector<Nodo>& nodos_instancia,
+                     std::vector<std::array<std::array<float, 4>, 4>>& paleta,
+                     std::vector<std::array<std::array<float, 3>, 3>>& paleta_normal)
+{
+  const std::size_t cantidad = esqueleto.huesos.size();
+  paleta.resize(cantidad);
+  paleta_normal.resize(cantidad);
+
+  for (std::size_t k = 0; k < cantidad; k++)
+  {
+    const std::uint32_t nodo_gltf = esqueleto.huesos[k];
+
+    if (nodo_gltf >= nodos_instancia.size() || !nodos_instancia[nodo_gltf].valido())
+    {
+      paleta[k] = Mate::matriz_identidad;
+      paleta_normal[k] = {{ {1, 0, 0}, {0, 1, 0}, {0, 0, 1} }};
+      continue;
+    }
+
+    paleta[k] = Mate::x_m_m(escena.obt_matriz(nodos_instancia[nodo_gltf]), esqueleto.ibm[k]);
+    paleta_normal[k] = Mate::obt_m_normal(paleta[k]);
   }
 }

@@ -210,3 +210,10 @@ void Shader_openGL::enviar_int(const std::string& nombre, int valor) const
 {
   glUniform1i(ubicacion(nombre), valor);
 }
+
+void Shader_openGL::enviar_m3_arreglo(const std::string& nombre,
+                                      const std::array<std::array<float, 3>, 3>* matrices,
+                                      std::size_t cantidad) const
+{
+  glUniformMatrix3fv(ubicacion(nombre), static_cast<GLsizei>(cantidad), GL_TRUE, &matrices[0][0][0]);
+}

@@ -10,6 +10,7 @@
 Renderizador_openGL::Renderizador_openGL()
 {
   glEnable(GL_DEPTH_TEST);
+  //glEnable(GL_CULL_FACE);   // por defecto: se descartan las caras traseras
   glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
 }
 
@@ -44,8 +45,8 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
       return vp[3][0] * m[0][3] + vp[3][1] * m[1][3] + vp[3][2] * m[2][3] + vp[3][3];
     };
 
-    std::sort(m_transparentes.begin(), m_transparentes.end(),
-              [&](std::uint32_t a, std::uint32_t b) { return profundidad(a) > profundidad(b); });
+    std::stable_sort(m_transparentes.begin(), m_transparentes.end(),
+                     [&](std::uint32_t a, std::uint32_t b) { return profundidad(a) > profundidad(b); });
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -90,18 +91,18 @@ void Renderizador_openGL::dibujar_modelo(const Escena& escena, const Gestor& ges
 {
   const Piel fila = tabla.obt_piel(k);
 
-  // Con skin solo si la entrada tiene fila y la paleta cabe en el shader
   const bool con_skin = (fila.valido() &&
                         !escena.obt_pieles().obt_paleta(fila).empty() &&
                         escena.obt_pieles().obt_paleta(fila).size() <= MAX_HUESOS);
 
   if (con_skin)
   {
-    // La paleta ya está en espacio mundo: no se multiplica por la matriz de la malla
     const auto& paleta = escena.obt_pieles().obt_paleta(fila);
+    const auto& paleta_normal = escena.obt_pieles().obt_paleta_normal(fila);   // <-- NUEVA
 
     shader.enviar_int("u_skinning", 1);
     shader.enviar_m4_arreglo("u_huesos", paleta.data(), paleta.size());
+    shader.enviar_m3_arreglo("u_huesos_normal", paleta_normal.data(), paleta_normal.size());   // <-- NUEVA
     shader.enviar_m4("u_mvp", vp);
   }
   else
@@ -159,4 +160,13 @@ void Renderizador_openGL::aplicar_material(const Datos_material& m, const Mate::
   shader.enviar_float("u_corte_alfa", modo == Modo_alfa::MASCARA ? m.obt_corte_alfa() : 0.0f);
   shader.enviar_float("u_mezcla", modo == Modo_alfa::MEZCLA ? 1.0f : 0.0f);
   shader.enviar_int("u_sin_luz", m.es_sin_luz() ? 1 : 0);
+
+  if (m.es_doble_cara()) 
+  {
+    glDisable(GL_CULL_FACE);
+  }
+  else   
+  {                
+    glEnable(GL_CULL_FACE);
+  }
 }

@@ -42,9 +42,9 @@ void Juego::iniciar()
   datos.def_sin_luz(true);
   Material material_sin_luz = gestor.crear_material(datos);
 
-  Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Nodo{}, material_sin_luz);
-  escena.posicionar(cubo, {10.0f, 0.0f, -5.0f});
-  escena.tinturar(cubo, {1.0f, 0.0f, 0.0f, 1.0f});
+  Modelo esfera = escena.crear_modelo(Forma::crear_esfera_flat(3.0f, 16, 8, gestor), Nodo{}, material_sin_luz);
+  escena.posicionar(esfera, {20.0f, 20.0f, 40.0f});
+  escena.tinturar(esfera, {1.0f, 1.0f, 1.0f, 1.0f});
 
   // --- Gato ---
   Textura gato_imagen = gestor.crear_textura("imagenes/gato.jpg");

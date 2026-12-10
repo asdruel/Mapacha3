@@ -65,7 +65,7 @@ class Datos_material
     Textura textura_emisiva;   // 0 = blanca por defecto
     Modo_alfa modo_alfa  = Modo_alfa::OPACO;
     float corte_alfa = 0.5f;
-    bool doble_cara = false;
+    bool doble_cara = true;
     bool sin_luz = false;
 
     // Todas las demás texturas. Por ejemplo: especular, matalica, normal maps, brillos, etc.

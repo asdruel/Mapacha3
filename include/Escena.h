@@ -28,8 +28,8 @@ class Escena
 
     // Atajos: nodo + una entrada en la tabla correspondiente
     Modelo crear_modelo(Malla malla, Nodo padre = Nodo{}, Material material = Material{});
-    Texto crear_texto(Malla malla, Material material, Nodo padre = Nodo{});
-    Texto_hud crear_texto_hud(Malla malla, Material material, Nodo padre = Nodo{});
+    Texto crear_texto(Malla malla, Fuente fuente, Nodo padre = Nodo{});
+    Texto_hud crear_texto_hud(Malla malla, Fuente fuente, Nodo padre = Nodo{});
     Forma_hud crear_forma_hud(Malla malla, Material material, Nodo padre = Nodo{});
 
     // 'skin' = fila de la Tabla_skin (ver crear_skin), o ID_INVALIDO si la malla no tiene esqueleto
@@ -84,11 +84,6 @@ class Escena
     Nodo obt_nodo(Texto id) const; 
     Nodo obt_nodo(Texto_hud id) const; 
     Nodo obt_nodo(Forma_hud id) const;
-
-    Texto crear_texto(Malla malla, Fuente fuente, Nodo padre = Nodo{});
-    Texto_hud crear_texto_hud(Malla malla, Fuente fuente, Nodo padre = Nodo{});
-
-
 
   private:
 

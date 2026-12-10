@@ -123,4 +123,5 @@ struct Datos_esqueleto
 //  - 'paleta' se redimensiona; se puede reutilizar el mismo vector cada frame.
 void calcular_paleta(const Escena& escena, const Datos_esqueleto& esqueleto,
                      const std::vector<Nodo>& nodos_instancia,
-                     std::vector<std::array<std::array<float, 4>, 4>>& paleta);
+                     std::vector<std::array<std::array<float, 4>, 4>>& paleta,
+                     std::vector<std::array<std::array<float, 3>, 3>>& paleta_normal);
