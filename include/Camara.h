@@ -26,10 +26,10 @@ class Camara
 
     void procesar_teclado(GLFWwindow* ventana, float deltaTime);
 
-    Mate::Trio obtener_pos() const { return pos; }
-    Mate::Trio obtener_giro() const { return giro; }
+    Mate::Trio obt_pos() const { return pos; }
+    Mate::Trio obt_giro() const { return giro; }
   
     // Salida
-    std::array<std::array<float, 4>, 4> obtener_vista() const;
-    std::array<std::array<float, 4>, 4> obtener_proyeccion(float aspecto) const;
+    std::array<std::array<float, 4>, 4> obt_vista() const;
+    std::array<std::array<float, 4>, 4> obt_proyeccion(float aspecto) const;
 };

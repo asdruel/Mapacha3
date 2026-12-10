@@ -35,24 +35,24 @@ class Datos_material
     void emitir(float r, float g, float b);
 
     // 'corte' solo se usa en MASCARA (glTF: alphaCutoff, 0.5 por defecto)
-    void definir_alfa(Modo_alfa modo, float corte = 0.5f);
+    void def_alfa(Modo_alfa modo, float corte = 0.5f);
 
     // true = se dibujan las dos caras de cada triángulo
-    void definir_doble_cara(bool valor);
+    void def_doble_cara(bool valor);
 
     // true = el color se dibuja tal cual, sin iluminación (HUD, efectos)
-    void definir_sin_luz(bool valor);
+    void def_sin_luz(bool valor);
 
-    Modo_alfa obtener_modo_alfa() const;
-    float     obtener_corte_alfa() const;
+    Modo_alfa obt_modo_alfa() const;
+    float     obt_corte_alfa() const;
     bool      es_doble_cara() const;
     bool      es_sin_luz() const;
     bool      es_transparente() const;   // true si el modo es MEZCLA
 
-    const Mate::Color& obtener_color() const { return color; }
-    const std::array<float, 3>& obtener_emisivo() const { return color_emisivo; }
-    Textura obtener_textura_color() const { return textura_color; }
-    Textura obtener_textura_emisiva() const { return textura_emisiva; }
+    const Mate::Color& obt_color() const { return color; }
+    const std::array<float, 3>& obt_emisivo() const { return color_emisivo; }
+    Textura obt_textura_color() const { return textura_color; }
+    Textura obt_textura_emisiva() const { return textura_emisiva; }
 
 
   private:

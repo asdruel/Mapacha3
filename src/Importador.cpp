@@ -507,12 +507,12 @@ namespace
 
         // --- Transparencia y caras ---
         if (m.alpha_mode == cgltf_alpha_mode_mask)
-          material.definir_alfa(Modo_alfa::MASCARA, m.alpha_cutoff);
+          material.def_alfa(Modo_alfa::MASCARA, m.alpha_cutoff);
         else if (m.alpha_mode == cgltf_alpha_mode_blend)
-          material.definir_alfa(Modo_alfa::MEZCLA);
+          material.def_alfa(Modo_alfa::MEZCLA);
         // opaque: ya es el valor por defecto del Material
 
-        material.definir_doble_cara(m.double_sided);
+        material.def_doble_cara(m.double_sided);
 
         info.id = gestor.crear_material(material);
       }

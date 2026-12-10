@@ -126,7 +126,7 @@ int main()
       tamano_cambio = false;
 
       // Motor: matrices, paletas y dibujo
-      const auto vp = Mate::x_m_m(camara.obtener_proyeccion(aspecto), camara.obtener_vista());
+      const auto vp = Mate::x_m_m(camara.obt_proyeccion(aspecto), camara.obt_vista());
 
       escena.actualizar_matrices();
       escena.actualizar_paletas(gestor);

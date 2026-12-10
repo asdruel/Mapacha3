@@ -78,7 +78,7 @@ class Escena
 
     // Lectura (las usa el Renderizador)
     const std::array<std::array<float, 4>, 4>& obt_matriz(Nodo id) const;
-    bool obt_visibilidad(Nodo id) const;
+    bool es_visible(Nodo id) const;
 
     Nodo obt_nodo(Modelo id) const;
     Nodo obt_nodo(Texto id) const; 

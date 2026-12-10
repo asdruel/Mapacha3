@@ -39,7 +39,7 @@ void Camara::girar_y_acumulado(float gy)
 }
 
 
-std::array<std::array<float, 4>, 4> Camara::obtener_vista() const 
+std::array<std::array<float, 4>, 4> Camara::obt_vista() const 
 {
   std::array<std::array<float, 4>, 4> vista = Mate::obt_m_traslacion(-pos.x, -pos.y, -pos.z);
   vista = Mate::x_m_m(Mate::obt_m_rotacionY(-giro.y), vista);
@@ -47,7 +47,7 @@ std::array<std::array<float, 4>, 4> Camara::obtener_vista() const
   return vista;
 }
 
-std::array<std::array<float, 4>, 4> Camara::obtener_proyeccion(float aspecto) const 
+std::array<std::array<float, 4>, 4> Camara::obt_proyeccion(float aspecto) const 
 {
   return Mate::obt_m_proyeccion(angulo_vision, aspecto, plano_cerca, plano_lejos);
 }

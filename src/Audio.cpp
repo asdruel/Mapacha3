@@ -174,19 +174,19 @@ void Audio::parar(Voz voz)
   }
 }
 
-void Audio::definir_volumen(Voz voz, float volumen)
+void Audio::def_volumen(Voz voz, float volumen)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) v->volumen = std::max(volumen, 0.0f);
 }
 
-void Audio::definir_bucle(Voz voz, bool valor)
+void Audio::def_bucle(Voz voz, bool valor)
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   if (Datos_voz* v = buscar_voz(voz)) v->bucle = valor;
 }
 
-bool Audio::esta_sonando(Voz voz) const
+bool Audio::es_sonando(Voz voz) const
 {
   std::lock_guard<std::mutex> candado(m_mutex);
   const Datos_voz* v = buscar_voz(voz);

@@ -63,7 +63,7 @@ const std::array<std::array<float, 4>, 4>& Tabla_nodo::obt_matriz(Nodo id) const
   return m_matriz[id.valor];
 }
 
-bool Tabla_nodo::obt_visibilidad(Nodo id) const
+bool Tabla_nodo::es_visible(Nodo id) const
 {
   assert(id.valor < m_padre.size());
   return m_visible[id.valor] != 0;

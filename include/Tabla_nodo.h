@@ -27,7 +27,7 @@ class Tabla_nodo
     Nodo obt_primer_hijo(Nodo id) const;
     Nodo obt_siguiente_hermano(Nodo id) const;
     const std::array<std::array<float, 4>, 4>& obt_matriz(Nodo id) const;   // matriz mundo
-    bool obt_visibilidad(Nodo id) const;
+    bool es_visible(Nodo id) const;
 
     // Escritura de valores de nodos que ya existen
     void posicionar(Nodo id, const Mate::Trio& p);

@@ -15,6 +15,8 @@ Juego::Juego(Gestor& gestor, Escena& escena, Camara& camara, Audio& audio, GLFWw
 {
 }
 
+//####################################################################################################################
+
 void Juego::iniciar()
 {
   Gestor& gestor = m_gestor;
@@ -28,7 +30,7 @@ void Juego::iniciar()
   Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
 
   Datos_material datos_hud;
-  datos_hud.definir_sin_luz(true);
+  datos_hud.def_sin_luz(true);
   Material material_hud = gestor.crear_material(datos_hud);
 
   Forma_hud panel = escena.crear_forma_hud(malla_panel, material_hud);
@@ -37,7 +39,7 @@ void Juego::iniciar()
 
   // --- Cubo rojo sin luz ---
   Datos_material datos;
-  datos.definir_sin_luz(true);
+  datos.def_sin_luz(true);
   Material material_sin_luz = gestor.crear_material(datos);
 
   Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Nodo{}, material_sin_luz);
@@ -58,7 +60,7 @@ void Juego::iniciar()
   // --- Shrek ---
   Textura shrek_imagen = gestor.crear_textura("imagenes/shrek.png");
   Datos_material datos_shrek;
-  datos_shrek.definir_alfa(Modo_alfa::MASCARA, 0.5f);
+  datos_shrek.def_alfa(Modo_alfa::MASCARA, 0.5f);
   datos_shrek.agregar_textura_color(shrek_imagen);
   Material shrek_material = gestor.crear_material(datos_shrek);
 
@@ -120,11 +122,11 @@ void Juego::iniciar()
   Modelo_importado robot = Importador::cargar_gltf_completo("modelos/robot/scene.gltf", gestor, escena, m_ancla_camara);
   m_robot_raiz = robot.raiz;
   escena.escalar(robot.raiz, 2.0f);
-  escena.posicionar(robot.raiz, {0.0f, -2.0f, -3.0f});
+  escena.posicionar(robot.raiz, {0.0f, -2.0f, -2.0f});
   escena.orientar(robot.raiz, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, Mate::PI));
 
   Reproductor reproductor_robot(robot.animaciones[0], robot.nodos);
-  reproductor_robot.definir_velocidad(2.0f);
+  reproductor_robot.def_velocidad(2.0f);
   m_reproductores.push_back(std::move(reproductor_robot));
 
   std::cout << "Cantidad de animaciones del robot: " << robot.animaciones.size() << "\n";
@@ -139,8 +141,8 @@ void Juego::iniciar()
       escena.posicionar(instancia.raiz, {60.0f + i * 6.0f, 0.0f, -5.0f - j * 6.0f});
 
       Reproductor r(instancia.animaciones[(i + j) % 3], instancia.nodos);
-      r.definir_tiempo(0.13f * static_cast<float>(i * lado_zorro + j));
-      r.definir_velocidad(0.8f + 0.04f * static_cast<float>(j));
+      r.def_tiempo(0.13f * static_cast<float>(i * lado_zorro + j));
+      r.def_velocidad(0.8f + 0.04f * static_cast<float>(j));
       m_reproductores.push_back(std::move(r));
     }
   }
@@ -204,11 +206,13 @@ void Juego::iniciar()
   // --- Audio ---
   Sonido sonido_prueba = m_audio.cargar("audio/house.mp3");
   m_voz_prueba = m_audio.crear_voz(sonido_prueba);
-  m_audio.definir_volumen(m_voz_prueba, 0.5f);
+  m_audio.def_volumen(m_voz_prueba, 0.5f);
   m_audio.reproducir(m_voz_prueba);
-  m_audio.definir_bucle(m_voz_prueba, true);
+  m_audio.def_bucle(m_voz_prueba, true);
   m_audio.parar(m_voz_prueba);
 }
+
+//####################################################################################################################
 
 void Juego::actualizar(float dt, int alto, bool tamano_cambio)
 {
@@ -243,13 +247,15 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   if (glfwGetKey(m_ventana, GLFW_KEY_X) == GLFW_PRESS)
     m_escena.rotar(m_robot_raiz, {0.0f, 1.0f, 0.0f}, dt * -1.0f);
 
-  m_escena.posicionar(m_ancla_camara, m_camara.obtener_pos());
-  m_escena.orientar(m_ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, m_camara.obtener_giro().y));
+  m_escena.posicionar(m_ancla_camara, m_camara.obt_pos());
+  m_escena.orientar(m_ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, m_camara.obt_giro().y));
 
   // Animaciones
   for (Reproductor& r : m_reproductores)
     r.actualizar(dt, m_escena, m_gestor);
 }
+
+//####################################################################################################################
 
 void Juego::mostrar_fps(double fps)
 {

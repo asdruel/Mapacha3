@@ -27,7 +27,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   const Tabla_modelo& t = escena.obt_modelos();
   for (std::uint32_t k = 0; k < t.obt_cantidad(); k++)
   {
-    if (!escena.obt_visibilidad(t.obt_nodo(k))) continue;
+    if (!escena.es_visible(t.obt_nodo(k))) continue;
 
     if (gestor.obt_material(t.obt_material(k)).es_transparente())
       m_transparentes.push_back(k);
@@ -72,7 +72,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   const Tabla_modelo& formas = escena.obt_formas_hud();
   for (std::uint32_t k = 0; k < formas.obt_cantidad(); k++)
   {
-    if (!escena.obt_visibilidad(formas.obt_nodo(k))) continue;
+    if (!escena.es_visible(formas.obt_nodo(k))) continue;
     dibujar_modelo(escena, gestor, shader, ortho, formas, k);
   }
 
@@ -124,7 +124,7 @@ void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& ges
   for (std::uint32_t k = 0; k < tabla.obt_cantidad(); k++)
   {
     const Nodo nodo = tabla.obt_nodo(k);
-    if (!escena.obt_visibilidad(nodo)) continue;
+    if (!escena.es_visible(nodo)) continue;
 
     const Datos_fuente& f = gestor.obt_fuente(tabla.obt_fuente(k));
     const auto& c = tabla.obt_color(k);
@@ -142,21 +142,21 @@ void Renderizador_openGL::dibujar_textos(const Escena& escena, const Gestor& ges
 void Renderizador_openGL::aplicar_material(const Datos_material& m, const Mate::Color& tinte,
                                     const Shader_openGL& shader, const Gestor& gestor) const
 {
-  const auto& c = m.obtener_color();
+  const auto& c = m.obt_color();
 
   // Textura de color
-  gestor.obt_textura(m.obtener_textura_color()).activar(Datos_material::RANURA_COLOR);
+  gestor.obt_textura(m.obt_textura_color()).activar(Datos_material::RANURA_COLOR);
   shader.enviar_int("u_textura", Datos_material::RANURA_COLOR);
   shader.enviar_v4("u_color", { c.r * tinte.r, c.g * tinte.g, c.b * tinte.b, c.a * tinte.a });
 
   // Emisivo
-  gestor.obt_textura(m.obtener_textura_emisiva()).activar(Datos_material::RANURA_EMISIVO);
+  gestor.obt_textura(m.obt_textura_emisiva()).activar(Datos_material::RANURA_EMISIVO);
   shader.enviar_int("u_textura_emisiva", Datos_material::RANURA_EMISIVO);
-  shader.enviar_v3("u_emisivo", m.obtener_emisivo());
+  shader.enviar_v3("u_emisivo", m.obt_emisivo());
 
   // La CPU traduce el modo: el shader solo recibe dos números y no conoce Modo_alfa
-  const Modo_alfa modo = m.obtener_modo_alfa();
-  shader.enviar_float("u_corte_alfa", modo == Modo_alfa::MASCARA ? m.obtener_corte_alfa() : 0.0f);
+  const Modo_alfa modo = m.obt_modo_alfa();
+  shader.enviar_float("u_corte_alfa", modo == Modo_alfa::MASCARA ? m.obt_corte_alfa() : 0.0f);
   shader.enviar_float("u_mezcla", modo == Modo_alfa::MEZCLA ? 1.0f : 0.0f);
   shader.enviar_int("u_sin_luz", m.es_sin_luz() ? 1 : 0);
 }

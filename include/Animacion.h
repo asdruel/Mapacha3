@@ -76,12 +76,12 @@ class Reproductor
     void pausar();        // congela en el tiempo actual
     void detener();       // pausa y vuelve al tiempo 0
 
-    void definir_bucle(bool valor)  { bucle = valor; }
-    void definir_velocidad(float v) { velocidad = v; }
-    void definir_tiempo(float t)    { tiempo = t; }
+    void def_bucle(bool valor)  { bucle = valor; }
+    void def_velocidad(float v) { velocidad = v; }
+    void def_tiempo(float t)    { tiempo = t; }
 
-    float obtener_tiempo() const { return tiempo; }
-    bool  esta_activo() const    { return activo; }
+    float obt_tiempo() const { return tiempo; }
+    bool  es_activo() const    { return activo; }
 
     // Avanza 'dt' segundos, muestrea el clip y escribe posición, giro y escala
     // en los nodos de la escena. Llamar ANTES de escena.actualizar_matrices().

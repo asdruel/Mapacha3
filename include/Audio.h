@@ -105,14 +105,14 @@ class Audio
     void parar(Voz voz);
 
     // 0 = silencio, 1 = volumen original. Los valores negativos se llevan a 0.
-    void definir_volumen(Voz voz, float volumen);
+    void def_volumen(Voz voz, float volumen);
 
     // Si es true, al llegar al final vuelve a empezar sin parar.
-    void definir_bucle(Voz voz, bool valor);
+    void def_bucle(Voz voz, bool valor);
 
     // true si la voz esta en uso y reproduciendose (una voz sin bucle
     // pasa a false sola al terminar).
-    bool esta_sonando(Voz voz) const;
+    bool es_sonando(Voz voz) const;
 
   private:
     // Datos de un archivo ya decodificado. Compartidos por todas las voces

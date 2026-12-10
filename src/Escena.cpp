@@ -13,11 +13,22 @@ Modelo Escena::crear_modelo(Malla malla, Nodo padre, Material material)
   return m_modelos.agregar(nodo, malla, material);
 }
 
-
 Forma_hud Escena::crear_forma_hud(Malla malla, Material material, Nodo padre)
 {
   const Nodo nodo = crear_nodo(padre);
   return Forma_hud{ m_formas_hud.agregar(nodo, malla, material).valor };
+}
+
+Texto Escena::crear_texto(Malla malla, Fuente fuente, Nodo padre)
+{
+  const Nodo nodo = crear_nodo(padre);
+  return m_textos.agregar(nodo, malla, fuente);
+}
+
+Texto_hud Escena::crear_texto_hud(Malla malla, Fuente fuente, Nodo padre)
+{
+  const Nodo nodo = crear_nodo(padre);
+  return Texto_hud{ m_textos_hud.agregar(nodo, malla, fuente).valor };
 }
 
 Modelo Escena::agregar_malla(Nodo nodo, Malla malla, Material material, Piel piel)
@@ -44,6 +55,16 @@ void Escena::tinturar(Modelo id, const Mate::Color& c)
 void Escena::tinturar(Forma_hud id, const Mate::Color& c)
 {
   m_formas_hud.tintar(Modelo{ id.valor }, c);
+}
+
+void Escena::tinturar(Texto id, const Mate::Color& c)     
+{ 
+  m_textos.tintar(id, c); 
+}
+
+void Escena::tinturar(Texto_hud id, const Mate::Color& c) 
+{ 
+  m_textos_hud.tintar(Texto{ id.valor }, c); 
 }
 
 Nodo Escena::clonar_estructura(Nodo origen, Nodo padre, std::uint32_t cantidad_inicial, Mapa_nodos& mapa)
@@ -167,7 +188,7 @@ void Escena::escalar(Modelo id, float s)
 { 
   escalar(obt_nodo(id), s); 
 }
-void Escena::orientar(Nodo id, const Mate::Cuate& q)   { m_nodos.orientar(id, q); }
+void Escena::orientar(Nodo id, const Mate::Cuate& q){ m_nodos.orientar(id, q); }
 
 void Escena::rotar(Nodo id, const std::array<float, 3>& eje, float angulo) 
 { 
@@ -180,25 +201,9 @@ void Escena::rotar(Modelo id, const std::array<float, 3>& eje, float angulo)
 }
 
 
-void Escena::mostrar(Nodo id, bool valor)              { m_nodos.mostrar(id, valor); }
+void Escena::mostrar(Nodo id, bool valor){ m_nodos.mostrar(id, valor); }
 
 const std::array<std::array<float, 4>, 4>& Escena::obt_matriz(Nodo id) const { return m_nodos.obt_matriz(id); }
-bool Escena::obt_visibilidad(Nodo id) const          { return m_nodos.obt_visibilidad(id); }
 
+bool Escena::es_visible(Nodo id) const { return m_nodos.es_visible(id); }
 
-
-// Escena.cpp
-Texto Escena::crear_texto(Malla malla, Fuente fuente, Nodo padre)
-{
-  const Nodo nodo = crear_nodo(padre);
-  return m_textos.agregar(nodo, malla, fuente);
-}
-
-Texto_hud Escena::crear_texto_hud(Malla malla, Fuente fuente, Nodo padre)
-{
-  const Nodo nodo = crear_nodo(padre);
-  return Texto_hud{ m_textos_hud.agregar(nodo, malla, fuente).valor };
-}
-
-void Escena::tinturar(Texto id, const Mate::Color& c)     { m_textos.tintar(id, c); }
-void Escena::tinturar(Texto_hud id, const Mate::Color& c) { m_textos_hud.tintar(Texto{ id.valor }, c); }

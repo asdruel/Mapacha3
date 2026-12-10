@@ -95,7 +95,7 @@ int main()
     Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
 
     Datos_material datos_hud;
-    datos_hud.definir_sin_luz(true);
+    datos_hud.def_sin_luz(true);
     Material material_hud = gestor.crear_material(datos_hud);
 
     Forma_hud panel = escena.crear_forma_hud(malla_panel, material_hud);
@@ -103,7 +103,7 @@ int main()
     escena.tinturar(panel, {0.0f, 0.0f, 0.5f, 1.0f});
 
     Datos_material datos;
-    datos.definir_sin_luz(true);
+    datos.def_sin_luz(true);
     Material material_sin_luz = gestor.crear_material(datos);
 
     Modelo cubo = escena.crear_modelo(Forma::crear_cubo(3.0f, gestor), Nodo{}, material_sin_luz);
@@ -123,7 +123,7 @@ int main()
 
     Textura shrek_imagen = gestor.crear_textura("imagenes/shrek.png");
     Datos_material datos_shrek;
-    datos_shrek.definir_alfa(Modo_alfa::MASCARA, 0.5f);
+    datos_shrek.def_alfa(Modo_alfa::MASCARA, 0.5f);
     datos_shrek.agregar_textura_color(shrek_imagen);
     Material shrek_material = gestor.crear_material(datos_shrek);
 
@@ -190,7 +190,7 @@ int main()
     escena.posicionar(robot.raiz, {0.0f, -2.0f, -3.0f});
     escena.orientar(robot.raiz, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, Mate::PI));
     Reproductor reproductor_robot(robot.animaciones[0], robot.nodos); 
-    reproductor_robot.definir_velocidad(2.0f);
+    reproductor_robot.def_velocidad(2.0f);
 
     std::cout << "Cantidad de animaciones del robot: " << robot.animaciones.size() << "\n";
 
@@ -210,8 +210,8 @@ int main()
         escena.posicionar(instancia.raiz, {60.0f + i * 6.0f, 0.0f, -5.0f - j * 6.0f});
 
         Reproductor r(instancia.animaciones[(i + j) % 3], instancia.nodos);
-        r.definir_tiempo(0.13f * static_cast<float>(i * lado_zorro + j));
-        r.definir_velocidad(0.8f + 0.04f * static_cast<float>(j));
+        r.def_tiempo(0.13f * static_cast<float>(i * lado_zorro + j));
+        r.def_velocidad(0.8f + 0.04f * static_cast<float>(j));
         reproductores_zorros.push_back(std::move(r));
       }
     }
@@ -284,9 +284,9 @@ int main()
     Sonido sonido_prueba = audio.cargar("audio/house.mp3");
 
     Voz voz_prueba = audio.crear_voz(sonido_prueba);
-    audio.definir_volumen(voz_prueba, 0.5f);
+    audio.def_volumen(voz_prueba, 0.5f);
     audio.reproducir(voz_prueba);
-    audio.definir_bucle(voz_prueba, true);
+    audio.def_bucle(voz_prueba, true);
     audio.parar(voz_prueba);
 
     //------------------------------------------------------------------
@@ -360,7 +360,7 @@ int main()
         tamano_cambio = false;
       }
 
-      auto vp = Mate::x_m_m(camara.obtener_proyeccion(aspecto), camara.obtener_vista());
+      auto vp = Mate::x_m_m(camara.obt_proyeccion(aspecto), camara.obt_vista());
 
       // Movimientos
       escena.rotar(elipse_flat, {1.0f, 1.0f, 0.0f}, dt * 0.5f);
@@ -378,8 +378,8 @@ int main()
         escena.rotar(robot.raiz, {0.0f, 1.0f, 0.0f}, dt * - 1.0f);
       }
 
-      escena.posicionar(ancla_camara, camara.obtener_pos());
-      escena.orientar(ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, camara.obtener_giro().y));
+      escena.posicionar(ancla_camara, camara.obt_pos());
+      escena.orientar(ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, camara.obt_giro().y));
 
       // Animaciones
       reproductor_caja.actualizar(dt, escena, gestor);
