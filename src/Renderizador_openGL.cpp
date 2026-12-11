@@ -10,7 +10,6 @@
 Renderizador_openGL::Renderizador_openGL()
 {
   glEnable(GL_DEPTH_TEST);
-  //glEnable(GL_CULL_FACE);   // por defecto: se descartan las caras traseras
   glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
 }
 
@@ -59,6 +58,7 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
   }
 
   // 3. Textos
+  glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 

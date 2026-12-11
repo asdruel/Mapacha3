@@ -109,6 +109,7 @@ Shader_openGL::Shader_openGL(const std::string& ruta_archivo)
     throw std::runtime_error("Error enlazando el programa de " + ruta_archivo + ":\n" + registro);
   }
 
+  ruta = ruta_archivo;
   ID = programa;   // solo se asigna si todo salió bien
 }
 
@@ -118,7 +119,8 @@ Shader_openGL::~Shader_openGL() { liberar(); }
 // Movimiento
 // ---------------------------------------------------------------
 Shader_openGL::Shader_openGL(Shader_openGL&& otro) noexcept
-  : ID(otro.ID),
+    : ID(otro.ID),
+    ruta(std::move(otro.ruta)),
     m_ubicaciones(std::move(otro.m_ubicaciones))
 {
   otro.ID = 0;
@@ -131,6 +133,7 @@ Shader_openGL& Shader_openGL::operator=(Shader_openGL&& otro) noexcept
     liberar();
 
     ID = otro.ID;
+    ruta = std::move(otro.ruta);
     m_ubicaciones = std::move(otro.m_ubicaciones);
 
     otro.ID = 0;

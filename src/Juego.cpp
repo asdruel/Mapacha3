@@ -122,7 +122,7 @@ void Juego::iniciar()
   Modelo_importado robot = Importador::cargar_gltf_completo("modelos/robot/scene.gltf", gestor, escena, m_ancla_camara);
   m_robot_raiz = robot.raiz;
   escena.escalar(robot.raiz, 2.0f);
-  escena.posicionar(robot.raiz, {0.0f, -2.0f, -2.0f});
+  escena.posicionar(robot.raiz, {0.0f, -2.0f, -3.0f});
   escena.orientar(robot.raiz, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, Mate::PI));
 
   Reproductor reproductor_robot(robot.animaciones[0], robot.nodos);
