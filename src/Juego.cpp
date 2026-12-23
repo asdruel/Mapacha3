@@ -9,6 +9,7 @@
 #include <Datos_material.h>
 #include <Forma.h>
 #include <Matematica.h>
+#include <cmath>
 
 Juego::Juego(Gestor& gestor, Escena& escena, Camara& camara, Audio& audio, GLFWwindow* ventana)
   : m_gestor(gestor), m_escena(escena), m_camara(camara), m_audio(audio), m_ventana(ventana)
@@ -27,15 +28,53 @@ void Juego::iniciar()
   m_ancla_camara = escena.crear_nodo();
 
   // --- Panel del HUD ---
-  Malla malla_panel = Forma::crear_rectangulo(300.0f, 50.0f, gestor);
+  Malla malla_panel = Forma::crear_rectangulo(400.0f, 50.0f, gestor);
 
   Datos_material datos_hud;
   datos_hud.def_sin_luz(true);
   Material material_hud = gestor.crear_material(datos_hud);
 
   Forma_hud panel = escena.crear_forma_hud(malla_panel, material_hud);
-  escena.posicionar(panel, {170.0f, 25.0f + 10.0f, 0.0f});   // esquina inferior izquierda, con margen de 10 px
+  escena.posicionar(panel, {225.0f, 25.0f + 10.0f, 0.0f});   // esquina inferior izquierda, con margen de 10 px
   escena.tinturar(panel, {0.0f, 0.0f, 0.5f, 1.0f});
+
+  // --- Cuadrícula ---
+  const int   celdas = 1000;      // celdas por lado
+  const float tam    = 1.0f;    // lado de cada celda
+  const float mitad  = celdas * tam * 0.5f;
+
+  std::vector<float> vertices_grid;
+  std::vector<unsigned int> indices_grid;
+
+  for (int i = 0; i <= celdas; i++)
+  {
+    const float p = -mitad + i * tam;
+
+    // Línea paralela al eje X (a la profundidad z = p)
+    unsigned int base = static_cast<unsigned int>(vertices_grid.size() / 3);
+    vertices_grid.insert(vertices_grid.end(), { -mitad, 0.0f, p,    mitad, 0.0f, p });
+    indices_grid.insert(indices_grid.end(), { base, base + 1 });
+
+    // Línea paralela al eje Z (en x = p)
+    base = static_cast<unsigned int>(vertices_grid.size() / 3);
+    vertices_grid.insert(vertices_grid.end(), { p, 0.0f, -mitad,    p, 0.0f, mitad });
+    indices_grid.insert(indices_grid.end(), { base, base + 1 });
+  }
+
+  Formulario_malla formulario_grid;
+  formulario_grid.topologia = Formulario_malla::Topologia::LINEAS;
+  formulario_grid.atributos = { 3 };
+
+  Malla malla_grid = gestor.crear_malla(vertices_grid, indices_grid, formulario_grid);
+
+  Datos_material datos_grid;
+  datos_grid.def_sin_luz(true);
+  datos_grid.def_alfa(Modo_alfa::MEZCLA); 
+  datos_grid.def_orden(-1);
+  Material material_grid = gestor.crear_material(datos_grid);
+
+  Modelo grid = escena.crear_modelo(malla_grid, Nodo{}, material_grid);
+  escena.tinturar(grid, {1.0f, 1.0f, 1.0f, 0.1f});   // gris
 
   // --- Cubo rojo sin luz ---
   Datos_material datos;
@@ -103,9 +142,9 @@ void Juego::iniciar()
   escena.posicionar(brazo2, {-8, 0, 0});
 
   // --- Cuervo ---
-  Nodo cuervo = Importador::cargar_gltf("modelos/scroll/scene.gltf", gestor, escena);
+  Nodo cuervo = Importador::cargar_gltf("modelos/tablero_pirata/scene.gltf", gestor, escena);
   escena.escalar(cuervo, 0.02f);
-  escena.posicionar(cuervo, {-20, 0, 0});
+  escena.posicionar(cuervo, {0, -5, 100});
 
   // --- BoxAnimated ---
   Modelo_importado caja = Importador::cargar_gltf_completo("../Models/BoxAnimated/glTF/BoxAnimated.gltf", gestor, escena);
@@ -199,9 +238,10 @@ void Juego::iniciar()
   m_texto_fps = escena.crear_texto_hud(m_malla_fps, m_fuente);
 
   // Texto HUD del cursor
-  m_malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
+  m_malla_cursor = fuente.crear_malla_texto_dinamico(64, gestor);
   m_texto_cursor = escena.crear_texto_hud(m_malla_cursor, m_fuente);
-  escena.posicionar(m_texto_cursor, {50.0f, 22.0f, 0.0f});
+  escena.posicionar(m_texto_cursor, {45.0f, 38.0f, 0.0f});
+  escena.escalar(m_texto_cursor, 0.7f);
 
   // --- Audio ---
   Sonido sonido_prueba = m_audio.cargar("audio/house.mp3");
@@ -222,8 +262,46 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   double raton_x = 0.0, raton_y = 0.0;
   glfwGetCursorPos(m_ventana, &raton_x, &raton_y);
 
+  int w = 0, h = 0;
+  glfwGetWindowSize(m_ventana, &w, &h);
+
+  const float nx = static_cast<float>(2.0 * raton_x / w - 1.0);
+  const float ny = static_cast<float>(1.0 - 2.0 * raton_y / h);
+  const float k = std::tan(m_camara.obt_angulo_vision() / 2.0f);   // tan(fov/2)
+
+  const Mate::Trio g = m_camara.obt_giro();
+  const auto rot = Mate::x_m_m(Mate::obt_m_rotacionY(g.y), Mate::obt_m_rotacionX(g.x));
+  const auto d   = Mate::x_m_v(rot, { nx * k * w / h, ny * k, -1.0f, 0.0f });   // dirección del rayo
+  const Mate::Trio o = m_camara.obt_pos();
+
+  // Dónde toca el suelo
+  double raton_x_3d = 0.0, raton_y_3d = 0.0, raton_z_3d = 0.0;
+  bool hay_punto = false;
+  if (std::fabs(d[1]) > 1e-6f)
+  {
+    const float t = -o.y / d[1];
+    if (t > 0.0f)
+    {
+      raton_x_3d = o.x + d[0] * t;
+      raton_z_3d = o.z + d[2] * t;
+      hay_punto = true;
+    }
+  }
+
+  char b3d[96];
+  if (hay_punto)
+  {
+    std::snprintf(b3d, sizeof(b3d), "X: %.2f - Y: %.2f - Z: %.2f", raton_x_3d, raton_y_3d, raton_z_3d);
+  }
+  else
+  {
+    std::snprintf(b3d, sizeof(b3d), "No toca el suelo");
+  }
+
   const std::string cadena_nueva_cursor = "X: " + std::to_string(static_cast<int>(raton_x)) +
-                                          "  Y: " + std::to_string(static_cast<int>(raton_y));
+                                          " - Y: " + std::to_string(static_cast<int>(raton_y)) +
+                                          "\n" + b3d;
+                                          
   if (cadena_nueva_cursor != m_cadena_ultima_cursor)
   {
     m_gestor.obt_fuente(m_fuente).actualizar_malla_texto(m_malla_cursor, cadena_nueva_cursor, 24.0f, m_gestor);

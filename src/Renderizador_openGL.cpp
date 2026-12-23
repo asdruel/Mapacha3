@@ -44,8 +44,17 @@ void Renderizador_openGL::dibujar(const Escena& escena, const Gestor& gestor,
       return vp[3][0] * m[0][3] + vp[3][1] * m[1][3] + vp[3][2] * m[2][3] + vp[3][3];
     };
 
+    //std::stable_sort(m_transparentes.begin(), m_transparentes.end(),
+                     //[&](std::uint32_t a, std::uint32_t b) { return profundidad(a) > profundidad(b); });
+
     std::stable_sort(m_transparentes.begin(), m_transparentes.end(),
-                     [&](std::uint32_t a, std::uint32_t b) { return profundidad(a) > profundidad(b); });
+                 [&](std::uint32_t a, std::uint32_t b)
+    {
+      const int oa = gestor.obt_material(t.obt_material(a)).obt_orden();
+      const int ob = gestor.obt_material(t.obt_material(b)).obt_orden();
+      if (oa != ob) return oa < ob;                 // primero por capa
+      return profundidad(a) > profundidad(b);       // luego de lejos a cerca
+    });
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

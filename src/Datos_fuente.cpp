@@ -6,6 +6,7 @@
 #include <lib/json.hpp> 
 
 #include <stdexcept>
+#include <iostream>
 
 using json = nlohmann::json;
 
@@ -186,10 +187,37 @@ Malla Datos_fuente::crear_malla_texto_dinamico(int max_caracteres, Gestor& gesto
   return malla;
 }
 
+/*
 void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
 {
   std::vector<float> v;
   std::vector<unsigned int> i;
   generar_geometria(texto, tamano, v, i);
+  gestor.actualizar_malla(malla, v, i);
+}
+*/
+
+void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
+{
+  std::vector<float> v;
+  std::vector<unsigned int> i;
+  generar_geometria(texto, tamano, v, i);
+
+  // Cada letra = 4 vértices (4*5 floats) y 6 índices. Se dibujan solo las letras que caben.
+  const std::size_t max_letras = gestor.obt_malla(malla).obt_capacidad_indices() / 6;
+  const std::size_t letras     = i.size() / 6;
+
+  if (letras > max_letras)
+  {
+    static bool avisado = false;
+    if (!avisado)
+    {
+      std::cerr << "AVISO::TEXTO: texto recortado a " << max_letras << " letras (tenia " << letras << ")\n";
+      avisado = true;
+    }
+    i.resize(max_letras * 6);
+    v.resize(max_letras * 4 * 5);
+  }
+
   gestor.actualizar_malla(malla, v, i);
 }

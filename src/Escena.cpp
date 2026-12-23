@@ -171,6 +171,11 @@ void Escena::posicionar(Forma_hud id, const Mate::Trio& t)
   posicionar( obt_nodo(id), t);
 }
 
+void Escena::escalar(Texto_hud id, float s)  
+{ 
+  escalar( obt_nodo(id), s);
+}
+
 Nodo Escena::obt_nodo(Modelo id) const    { return Nodo{ m_modelos.obt_nodo(id.valor) }; }
 Nodo Escena::obt_nodo(Texto id) const     { return Nodo{ m_textos.obt_nodo(id.valor) }; }
 Nodo Escena::obt_nodo(Texto_hud id) const { return Nodo{ m_textos_hud.obt_nodo(id.valor) }; }

@@ -54,6 +54,8 @@ class Datos_material
     Textura obt_textura_color() const { return textura_color; }
     Textura obt_textura_emisiva() const { return textura_emisiva; }
 
+    void def_orden(int valor) { orden = valor; }
+    int  obt_orden() const    { return orden; }
 
   private:
 
@@ -67,6 +69,8 @@ class Datos_material
     float corte_alfa = 0.5f;
     bool doble_cara = true;
     bool sin_luz = false;
+
+    int orden = 0;   // capa de dibujo entre transparentes: menor = antes
 
     // Todas las demás texturas. Por ejemplo: especular, matalica, normal maps, brillos, etc.
     

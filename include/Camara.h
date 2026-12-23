@@ -28,6 +28,7 @@ class Camara
 
     Mate::Trio obt_pos() const { return pos; }
     Mate::Trio obt_giro() const { return giro; }
+    float obt_angulo_vision() const { return angulo_vision; }
   
     // Salida
     std::array<std::array<float, 4>, 4> obt_vista() const;

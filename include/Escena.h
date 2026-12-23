@@ -67,6 +67,7 @@ class Escena
     void posicionar(Texto id, const Mate::Trio& t);
     void posicionar(Texto_hud id, const Mate::Trio& t);
     void posicionar(Forma_hud id, const Mate::Trio& t);
+    void escalar(Texto_hud id, float s);
     void trasladar(Nodo id, const Mate::Trio& d);
     void escalar(Nodo id, const Mate::Trio& s);
     void escalar(Nodo id, float s);   // escala uniforme

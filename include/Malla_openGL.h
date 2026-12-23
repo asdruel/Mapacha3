@@ -33,6 +33,9 @@ class Malla_openGL
 
         void actualizar(const std::vector<float>& vertices, const std::vector<unsigned int>& indices);
 
+        // Cuántos índices caben en el buffer reservado
+        std::size_t obt_capacidad_indices() const { return capacidad_ebo / sizeof(unsigned int); }
+
     private:
 
         Buffer_openGL VBO;
