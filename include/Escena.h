@@ -86,6 +86,10 @@ class Escena
     Nodo obt_nodo(Texto_hud id) const; 
     Nodo obt_nodo(Forma_hud id) const;
 
+    Nodo obt_raiz(Nodo id) const;
+
+    void borrar(Nodo id);
+
   private:
 
     // Copia solo nodos y transformaciones (sin entradas de dibujo) y rellena 'mapa'.

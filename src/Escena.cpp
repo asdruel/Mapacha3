@@ -205,6 +205,9 @@ void Escena::rotar(Modelo id, const std::array<float, 3>& eje, float angulo)
   rotar(obt_nodo(id), eje, angulo); 
 }
 
+void Escena::borrar(Nodo id) { m_nodos.borrar(id); }
+
+Nodo Escena::obt_raiz(Nodo id) const { return m_nodos.obt_raiz(id); }
 
 void Escena::mostrar(Nodo id, bool valor){ m_nodos.mostrar(id, valor); }
 

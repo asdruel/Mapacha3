@@ -45,6 +45,7 @@ class Juego
     Nodo   m_ancla_camara;
     Nodo   m_nucleo;
     Nodo   m_torso;
+    Modelo brazo;
     Nodo   m_robot_raiz;
     Modelo m_elipse_flat;
 

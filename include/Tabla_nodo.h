@@ -23,6 +23,7 @@ class Tabla_nodo
     std::size_t obt_cantidad() const { return m_padre.size(); }
 
     // Lectura
+    Nodo obt_raiz(Nodo id) const;
     Nodo obt_padre(Nodo id) const;
     Nodo obt_primer_hijo(Nodo id) const;
     Nodo obt_siguiente_hermano(Nodo id) const;
@@ -43,6 +44,8 @@ class Tabla_nodo
     // Pasada: calcula la matriz mundo de los nodos sucios
     void actualizar_matrices();
 
+    void borrar(Nodo id);
+
   private:
     std::vector<Nodo> m_padre;
     std::vector<Nodo> m_primer_hijo;
@@ -54,4 +57,7 @@ class Tabla_nodo
     std::vector<std::array<std::array<float, 4>, 4>> m_matriz;   // matriz mundo
     std::vector<std::uint8_t> m_sucio;
     std::vector<std::uint8_t> m_visible;
+
+    void marcar_borrado(Nodo id);
+    std::vector<std::uint8_t> m_vivo;
 };

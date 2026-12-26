@@ -131,7 +131,7 @@ void Juego::iniciar()
   // --- Jerarquía: nucleo -> torso -> brazos ---
   m_nucleo = escena.crear_nodo();
   m_torso  = escena.crear_nodo(m_nucleo);
-  Modelo brazo  = escena.crear_modelo(id_elipse_flat, m_torso);
+  brazo  = escena.crear_modelo(id_elipse_flat, m_torso);
   Modelo brazo2 = escena.crear_modelo(id_elipse_flat, m_torso);
 
   escena.tinturar(brazo, {0, 0, 1, 1});
@@ -244,7 +244,7 @@ void Juego::iniciar()
   escena.escalar(m_texto_cursor, 0.7f);
 
   // --- Audio ---
-  Sonido sonido_prueba = m_audio.cargar("audio/house.mp3");
+  Sonido sonido_prueba = m_audio.cargar("audio/pokke.mp3");
   m_voz_prueba = m_audio.crear_voz(sonido_prueba);
   m_audio.def_volumen(m_voz_prueba, 0.5f);
   m_audio.reproducir(m_voz_prueba);
@@ -331,6 +331,11 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   // Animaciones
   for (Reproductor& r : m_reproductores)
     r.actualizar(dt, m_escena, m_gestor);
+
+  if (glfwGetKey(m_ventana, GLFW_KEY_N) == GLFW_PRESS)
+    //m_escena.borrar(m_nucleo);
+    m_escena.borrar(m_escena.obt_raiz(m_escena.obt_nodo(brazo)));
+
 }
 
 //####################################################################################################################
