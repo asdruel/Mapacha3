@@ -27,6 +27,8 @@ void Juego::iniciar()
 
   m_ancla_camara = escena.crear_nodo();
 
+  m_ancla_camara_pos = escena.crear_nodo();
+
   // --- Panel del HUD ---
   Malla malla_panel = Forma::crear_rectangulo(400.0f, 50.0f, gestor);
 
@@ -76,14 +78,16 @@ void Juego::iniciar()
   Modelo grid = escena.crear_modelo(malla_grid, Nodo{}, material_grid);
   escena.tinturar(grid, {1.0f, 1.0f, 1.0f, 0.1f});   // gris
 
+  m_nodo_grid = escena.obt_nodo(grid);
+
   // --- Cubo rojo sin luz ---
   Datos_material datos;
   datos.def_sin_luz(true);
   Material material_sin_luz = gestor.crear_material(datos);
 
-  Modelo esfera = escena.crear_modelo(Forma::crear_esfera_flat(3.0f, 16, 8, gestor), Nodo{}, material_sin_luz);
-  escena.posicionar(esfera, {20.0f, 20.0f, 40.0f});
-  escena.tinturar(esfera, {1.0f, 1.0f, 1.0f, 1.0f});
+  sol = escena.crear_modelo(Forma::crear_esfera_flat(10.0f, 16, 8, gestor), m_ancla_camara_pos, material_sin_luz);
+  escena.posicionar(sol, {60.0f, 60.0f, 60.0f});
+  escena.tinturar(sol, {1.0f, 1.0f, 1.0f, 1.0f});
 
   // --- Gato ---
   Textura gato_imagen = gestor.crear_textura("imagenes/gato.jpg");
@@ -274,6 +278,34 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   const auto d   = Mate::x_m_v(rot, { nx * k * w / h, ny * k, -1.0f, 0.0f });   // dirección del rayo
   const Mate::Trio o = m_camara.obt_pos();
 
+  //----------------------------------------------------
+
+  const bool clic = glfwGetMouseButton(m_ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+  if (clic && !m_clic_antes)
+  {
+    int fw = 0, fh = 0;
+    glfwGetFramebufferSize(m_ventana, &fw, &fh);
+
+    if (fw > 0 && fh > 0 && w > 0 && h > 0)
+    {
+      const auto vp = Mate::x_m_m(m_camara.obt_proyeccion(static_cast<float>(fw) / fh),
+                                  m_camara.obt_vista());
+      const Nodo n = m_selector.seleccionar(m_escena, m_gestor, vp,
+                        static_cast<int>(raton_x * fw / w), static_cast<int>(raton_y * fh / h),
+                        fw, fh, m_nodo_grid);
+      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor << '\n';
+      m_seleccionado = n;
+    }
+  }
+  m_clic_antes = clic;
+
+  if (glfwGetKey(m_ventana, GLFW_KEY_DELETE) == GLFW_PRESS && m_seleccionado.valido())
+  {
+    m_escena.desconectar(m_seleccionado);
+    m_seleccionado = Nodo{};   // ya no hay nada seleccionado
+  }
+  //----------------------------------------------------
+
   // Dónde toca el suelo
   double raton_x_3d = 0.0, raton_y_3d = 0.0, raton_z_3d = 0.0;
   bool hay_punto = false;
@@ -325,6 +357,7 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   if (glfwGetKey(m_ventana, GLFW_KEY_X) == GLFW_PRESS)
     m_escena.rotar(m_robot_raiz, {0.0f, 1.0f, 0.0f}, dt * -1.0f);
 
+  m_escena.posicionar(m_ancla_camara_pos, m_camara.obt_pos());
   m_escena.posicionar(m_ancla_camara, m_camara.obt_pos());
   m_escena.orientar(m_ancla_camara, Mate::q_desde_eje({0.0f, 1.0f, 0.0f}, m_camara.obt_giro().y));
 

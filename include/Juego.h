@@ -11,6 +11,7 @@
 #include <Datos_fuente.h>
 #include <Id.h>
 #include <Importador.h>
+#include "Selector_openGL.h"
 
 struct GLFWwindow;
 
@@ -43,9 +44,11 @@ class Juego
 
     // Nodos y modelos que se mueven en actualizar()
     Nodo   m_ancla_camara;
+    Nodo   m_ancla_camara_pos;
     Nodo   m_nucleo;
     Nodo   m_torso;
     Modelo brazo;
+    Modelo sol;
     Nodo link;
     Nodo   m_robot_raiz;
     Modelo m_elipse_flat;
@@ -63,4 +66,12 @@ class Juego
     std::vector<Reproductor> m_reproductores;
 
     Voz m_voz_prueba;
+
+    //Seleccion
+
+    Selector_openGL m_selector;
+    Nodo m_nodo_grid;
+    bool m_clic_antes = false;
+
+    Nodo m_seleccionado;
 };

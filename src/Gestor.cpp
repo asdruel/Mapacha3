@@ -47,6 +47,7 @@ Malla Gestor::crear_malla(const std::vector<float>& vertices, const std::vector<
                           const Formulario_malla& formulario)
 {
   m_mallas.emplace_back(vertices, indices, formulario);
+  m_geometrias.push_back({ vertices, indices, formulario });
   return Malla{ static_cast<std::uint32_t>(m_mallas.size() - 1) };
 }
 
@@ -55,6 +56,9 @@ void Gestor::actualizar_malla(Malla id, const std::vector<float>& v, const std::
   if (!id.valido() || id.valor >= m_mallas.size())
     throw std::runtime_error("Gestor: Id_malla invalido");
   m_mallas[id.valor].actualizar(v, i);
+  
+  m_geometrias[id.valor].vertices = v;
+  m_geometrias[id.valor].indices = i;
 }
 
 // Gestor.cpp

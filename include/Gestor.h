@@ -10,6 +10,13 @@
 #include "Animacion.h"
 #include "Datos_fuente.h"
 
+struct Geometria
+{
+  std::vector<float> vertices;
+  std::vector<unsigned int> indices;
+  Formulario_malla formulario;
+};
+
 class Gestor
 {
 public:
@@ -46,6 +53,8 @@ public:
 
     Fuente crear_fuente(const std::string& ruta_json, const std::string& ruta_png);
     const Datos_fuente& obt_fuente(Fuente id) const;
+
+    const Geometria& obt_geometria(Malla id) const { return m_geometrias.at(id.valor); }
     
 
 private:
@@ -55,5 +64,7 @@ private:
     std::vector<Clip_animacion> m_animaciones;
     std::vector<Datos_esqueleto> m_esqueletos;
     std::vector<Datos_fuente> m_fuentes;
+
+    std::vector<Geometria> m_geometrias;
 
 };
