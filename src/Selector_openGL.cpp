@@ -24,7 +24,7 @@ void Selector_openGL::redimensionar(int ancho, int alto)
 
     glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
     glBindRenderbuffer(GL_RENDERBUFFER, m_color);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_R32UI, ancho, alto);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RG32UI, ancho, alto);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, m_color);
     glBindRenderbuffer(GL_RENDERBUFFER, m_profundidad);
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, ancho, alto);
@@ -37,18 +37,24 @@ void Selector_openGL::redimensionar(int ancho, int alto)
     m_alto = alto;
 }
 
-Nodo Selector_openGL::seleccionar(const Escena &escena, const Gestor &gestor,
+std::array<std::uint32_t, 4> Selector_openGL::seleccionar(const Escena &escena, const Gestor &gestor,
                                   const std::array<std::array<float, 4>, 4> &vp,
                                   int x, int y, int ancho, int alto, Nodo ignorar)
 {
+    // [0] = nodo, [1] = triángulo, [2] y [3] libres
+    std::array<std::uint32_t, 4> resultado = {ID_INVALIDO, 0, 0, 0};
+
     if (x < 0 || y < 0 || x >= ancho || y >= alto)
-        return Nodo{};
+        return resultado;
 
     redimensionar(ancho, alto);
     glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
 
-    const GLuint nada = 0;
-    glClearBufferuiv(GL_COLOR, 0, &nada);
+    glEnable(GL_SCISSOR_TEST);          // solo se pinta el píxel del clic
+    glScissor(x, alto - 1 - y, 1, 1);
+
+    const GLuint nada[4] = {0, 0, 0, 0};
+    glClearBufferuiv(GL_COLOR, 0, nada);
     glClear(GL_DEPTH_BUFFER_BIT);
     glDisable(GL_CULL_FACE);
     m_shader.activar();
@@ -89,9 +95,18 @@ Nodo Selector_openGL::seleccionar(const Escena &escena, const Gestor &gestor,
         gestor.obt_malla(textos.obt_malla(k)).dibujar();
     }
 
-    GLuint id = 0;
-    glReadPixels(x, alto - 1 - y, 1, 1, GL_RED_INTEGER, GL_UNSIGNED_INT, &id);
+    //GLuint dato[4] = {0, 0, 0, 0};
+    GLuint dato[4] = {0, 0};
+    glReadPixels(x, alto - 1 - y, 1, 1, GL_RGBA_INTEGER, GL_UNSIGNED_INT, dato);
+
+    glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    return id == 0 ? Nodo{} : Nodo{id - 1};
+    if (dato[0] != 0)
+    {
+        //resultado = {dato[0] - 1, dato[1], dato[2], dato[3]};
+        resultado = {dato[0] - 1, dato[1], 0, 0};
+    }
+
+    return resultado;
 }

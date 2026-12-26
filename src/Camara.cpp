@@ -29,8 +29,8 @@ void Camara::girar_x_acumulado(float gx)
 {
   giro.x += gx;
 
-  if (giro.x >  1.5f) giro.x =  1.5f;
-  if (giro.x < -1.5f) giro.x = -1.5f;
+  if (giro.x >  Mate::PI/2.0f) giro.x =  Mate::PI/2.0f;
+  if (giro.x < -Mate::PI/2.0f) giro.x = -Mate::PI/2.0f;
 }
 
 void Camara::girar_y_acumulado(float gy) 

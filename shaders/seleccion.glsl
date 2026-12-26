@@ -20,9 +20,12 @@ void main()
   gl_Position = u_mvp * p;
 }
 
+#====================================================================
+
 #shader fragment
+
 #version 330 core
 uniform int u_id;
-out uint salida;
+out uvec2 salida;
 
-void main() { salida = uint(u_id); }
+void main() { salida = uvec2(u_id, gl_PrimitiveID); }

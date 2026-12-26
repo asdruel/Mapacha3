@@ -12,6 +12,7 @@
 #include <Id.h>
 #include <Importador.h>
 #include "Selector_openGL.h"
+#include "Boceto.h"
 
 struct GLFWwindow;
 
@@ -52,6 +53,7 @@ class Juego
     Nodo link;
     Nodo   m_robot_raiz;
     Modelo m_elipse_flat;
+    Boceto m_boceto;
 
     // HUD
     Texto_hud m_texto_hud;

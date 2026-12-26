@@ -187,7 +187,6 @@ Malla Datos_fuente::crear_malla_texto_dinamico(int max_caracteres, Gestor& gesto
   return malla;
 }
 
-/*
 void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
 {
   std::vector<float> v;
@@ -195,8 +194,9 @@ void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto,
   generar_geometria(texto, tamano, v, i);
   gestor.actualizar_malla(malla, v, i);
 }
-*/
 
+// version que limita el texto, para que no crezca el buffer
+/*
 void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto, float tamano, Gestor& gestor) const
 {
   std::vector<float> v;
@@ -221,3 +221,4 @@ void Datos_fuente::actualizar_malla_texto(Malla malla, const std::string& texto,
 
   gestor.actualizar_malla(malla, v, i);
 }
+  */

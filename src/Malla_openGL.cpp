@@ -100,20 +100,27 @@ Malla_openGL& Malla_openGL::operator=(Malla_openGL&& otra) noexcept
 
 void Malla_openGL::actualizar(const std::vector<float>& vertices, const std::vector<unsigned int>& indices)
 {
-    const GLsizeiptr bytes_v = vertices.size() * sizeof(float);
-    const GLsizeiptr bytes_i = indices.size() * sizeof(unsigned int);
+  const GLsizeiptr bytes_v = vertices.size() * sizeof(float);
+  const GLsizeiptr bytes_i = indices.size() * sizeof(unsigned int);
 
-    if (bytes_v > capacidad_vbo || bytes_i > capacidad_ebo)
-        throw std::runtime_error("Malla_openGL::actualizar: el contenido supera la capacidad reservada");
+  VAO.enlazar();
 
-    VAO.enlazar();   // primero el VAO: el EBO queda guardado dentro de él
+  VBO.enlazar(GL_ARRAY_BUFFER);
+  if (bytes_v > capacidad_vbo)
+  {
+    capacidad_vbo = bytes_v * 2;   // el doble, para no reservar en cada línea
+    VBO.configurar(GL_ARRAY_BUFFER, capacidad_vbo, nullptr, GL_DYNAMIC_DRAW);
+  }
+  glBufferSubData(GL_ARRAY_BUFFER, 0, bytes_v, vertices.data());
 
-    VBO.enlazar(GL_ARRAY_BUFFER);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, bytes_v, vertices.data());
+  EBO.enlazar(GL_ELEMENT_ARRAY_BUFFER);
+  if (bytes_i > capacidad_ebo)
+  {
+    capacidad_ebo = bytes_i * 2;
+    EBO.configurar(GL_ELEMENT_ARRAY_BUFFER, capacidad_ebo, nullptr, GL_DYNAMIC_DRAW);
+  }
+  glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, bytes_i, indices.data());
 
-    EBO.enlazar(GL_ELEMENT_ARRAY_BUFFER);
-    glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, bytes_i, indices.data());
-
-    cantidad_indices = static_cast<GLsizei>(indices.size());   // dibuja solo lo que hay
-    VAO.desenlazar();
+  cantidad_indices = static_cast<GLsizei>(indices.size());
+  VAO.desenlazar();
 }

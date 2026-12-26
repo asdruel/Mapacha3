@@ -242,7 +242,7 @@ void Juego::iniciar()
   m_texto_fps = escena.crear_texto_hud(m_malla_fps, m_fuente);
 
   // Texto HUD del cursor
-  m_malla_cursor = fuente.crear_malla_texto_dinamico(64, gestor);
+  m_malla_cursor = fuente.crear_malla_texto_dinamico(32, gestor);
   m_texto_cursor = escena.crear_texto_hud(m_malla_cursor, m_fuente);
   escena.posicionar(m_texto_cursor, {45.0f, 38.0f, 0.0f});
   escena.escalar(m_texto_cursor, 0.7f);
@@ -254,6 +254,27 @@ void Juego::iniciar()
   m_audio.reproducir(m_voz_prueba);
   m_audio.def_bucle(m_voz_prueba, true);
   m_audio.parar(m_voz_prueba);
+
+  //LINEAS
+
+  // y = 0.01 para que no se mezclen con la cuadrícula
+  m_boceto.agregar({ {0, 0.01f, 0}, {5, 0.01f, 0} });
+  m_boceto.agregar({ {0, 0.01f, 2}, {5, 0.01f, 4} });
+  m_boceto.agregar({ {7, 0.01f, 0}, {7, 3.0f, 0} });   // vertical
+
+  const Geometria g = m_boceto.generar();
+  const Malla malla = gestor.crear_malla(g.vertices, g.indices, g.formulario);
+
+  Datos_material datos_boceto;
+  datos_boceto.def_sin_luz(true);
+  Modelo dibujo = escena.crear_modelo(malla, Nodo{}, gestor.crear_material(datos_boceto));
+  escena.tinturar(dibujo, {1.0f, 0.0f, 0.0f, 1.0f});
+
+  // primer click
+  int fw = 0, fh = 0;
+  glfwGetFramebufferSize(m_ventana, &fw, &fh);
+  m_selector.seleccionar(m_escena, m_gestor, Mate::matriz_identidad,
+                        0, 0, fw, fh, m_nodo_grid);
 }
 
 //####################################################################################################################
@@ -290,9 +311,13 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
     {
       const auto vp = Mate::x_m_m(m_camara.obt_proyeccion(static_cast<float>(fw) / fh),
                                   m_camara.obt_vista());
-      const Nodo n = m_selector.seleccionar(m_escena, m_gestor, vp,
+                                  
+      const auto r = m_selector.seleccionar(m_escena, m_gestor, vp,
                         static_cast<int>(raton_x * fw / w), static_cast<int>(raton_y * fh / h),
                         fw, fh, m_nodo_grid);
+
+      const Nodo n = Nodo{r[0]};
+      
       if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor << '\n';
       m_seleccionado = n;
     }
