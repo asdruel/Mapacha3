@@ -87,6 +87,7 @@ Nodo Escena::clonar_estructura(Nodo origen, Nodo padre, std::uint32_t cantidad_i
 Nodo Escena::clonar(Nodo origen, Nodo padre, Mapa_nodos& mapa)
 {
   assert(origen.valido() && origen.valor < m_nodos.obt_cantidad());
+  assert(m_nodos.es_vivo(origen));  
 
   mapa.clear();
   const Nodo copia = clonar_estructura(origen, padre, static_cast<std::uint32_t>(m_nodos.obt_cantidad()), mapa);
@@ -205,7 +206,7 @@ void Escena::rotar(Modelo id, const std::array<float, 3>& eje, float angulo)
   rotar(obt_nodo(id), eje, angulo); 
 }
 
-void Escena::borrar(Nodo id) { m_nodos.borrar(id); }
+void Escena::desconectar(Nodo id) { m_nodos.desconectar(id); }
 
 Nodo Escena::obt_raiz(Nodo id) const { return m_nodos.obt_raiz(id); }
 

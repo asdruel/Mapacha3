@@ -207,7 +207,7 @@ void Juego::iniciar()
   }
 
   // --- Link y sus copias ---
-  Nodo link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
+  link = Importador::cargar_gltf("modelos/link/scene.gltf", gestor, escena);
   escena.escalar(link, {0.2f, 0.2f, 0.2f});
 
   const int lado_link = 5;
@@ -333,8 +333,11 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
     r.actualizar(dt, m_escena, m_gestor);
 
   if (glfwGetKey(m_ventana, GLFW_KEY_N) == GLFW_PRESS)
-    //m_escena.borrar(m_nucleo);
-    m_escena.borrar(m_escena.obt_raiz(m_escena.obt_nodo(brazo)));
+  {
+    m_escena.desconectar(m_escena.obt_raiz(m_nucleo));
+    //m_escena.desconectar(m_escena.obt_raiz(m_escena.obt_nodo(brazo)));
+    //m_escena.desconectar(link);
+  }
 
 }
 

@@ -46,6 +46,7 @@ class Juego
     Nodo   m_nucleo;
     Nodo   m_torso;
     Modelo brazo;
+    Nodo link;
     Nodo   m_robot_raiz;
     Modelo m_elipse_flat;
 

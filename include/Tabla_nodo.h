@@ -30,6 +30,8 @@ class Tabla_nodo
     const std::array<std::array<float, 4>, 4>& obt_matriz(Nodo id) const;   // matriz mundo
     bool es_visible(Nodo id) const;
 
+    bool es_vivo(Nodo id) const { return m_vivo[id.valor] != 0; }
+
     // Escritura de valores de nodos que ya existen
     void posicionar(Nodo id, const Mate::Trio& p);
     void trasladar(Nodo id, const Mate::Trio& delta);
@@ -44,7 +46,9 @@ class Tabla_nodo
     // Pasada: calcula la matriz mundo de los nodos sucios
     void actualizar_matrices();
 
-    void borrar(Nodo id);
+    bool desconectar(Nodo id);
+
+    bool comprobar_vivo(Nodo id, const char* operacion) const;
 
   private:
     std::vector<Nodo> m_padre;

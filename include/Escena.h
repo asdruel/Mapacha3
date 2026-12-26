@@ -88,7 +88,7 @@ class Escena
 
     Nodo obt_raiz(Nodo id) const;
 
-    void borrar(Nodo id);
+    void desconectar(Nodo id);
 
   private:
 
