@@ -258,9 +258,11 @@ void Juego::iniciar()
   //LINEAS
 
   // y = 0.01 para que no se mezclen con la cuadrícula
-  m_boceto.agregar({ {0, 0.01f, 0}, {5, 0.01f, 0} });
-  m_boceto.agregar({ {0, 0.01f, 2}, {5, 0.01f, 4} });
-  m_boceto.agregar({ {7, 0.01f, 0}, {7, 3.0f, 0} });   // vertical
+  m_boceto.agregar({0, 0, 0}, {5, 0, 0});
+  m_boceto.agregar({0, 0, 2}, {5, 0, 7});
+  m_boceto.agregar({-2, 0, 2}, {-7, 0, 7});
+  m_boceto.agregar({8, 0, 0}, {8, 0, 5});
+  m_boceto.agregar({7, 0, 0}, {7, 5,  0});
 
   const Geometria g = m_boceto.generar();
   const Malla malla = gestor.crear_malla(g.vertices, g.indices, g.formulario);
@@ -318,15 +320,17 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
 
       const Nodo n = Nodo{r[0]};
       
-      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor << '\n';
+      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor /*<< " - " << m_boceto.localizar(r[1]).indice */<< '\n' ;
       m_seleccionado = n;
+      triangulos = r[1];
     }
   }
   m_clic_antes = clic;
 
   if (glfwGetKey(m_ventana, GLFW_KEY_DELETE) == GLFW_PRESS && m_seleccionado.valido())
   {
-    m_escena.desconectar(m_seleccionado);
+    //m_escena.desconectar(m_seleccionado);
+    //m_boceto.desconectar(m_boceto.localizar(triangulos));
     m_seleccionado = Nodo{};   // ya no hay nada seleccionado
   }
   //----------------------------------------------------

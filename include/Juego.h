@@ -76,4 +76,5 @@ class Juego
     bool m_clic_antes = false;
 
     Nodo m_seleccionado;
+    std::uint32_t triangulos;
 };

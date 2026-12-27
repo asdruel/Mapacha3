@@ -2,41 +2,76 @@
 #include <array>
 #include <cmath>
 
+void Boceto::agregar(Mate::Trio p1, Mate::Trio p2)
+{
+  contornos.agregar({},0.1f);
+  lineas.agregar(p1,p2);
+}
+
+
 Geometria Boceto::generar() const
 {
   Geometria g;
-  g.formulario.atributos = { 3 };   // la topología por defecto ya es TRIANGULOS
+  g.formulario.atributos = { 3 };
 
-  const float medio = 0.03f;   // mitad del grosor
-
-  for (const Linea& l : m_lineas)
+  for (size_t i = 0; i < lineas.p1.size(); i++)
   {
-    const std::array<float, 3> dir = { l.p2.x - l.p1.x, l.p2.y - l.p1.y, l.p2.z - l.p1.z };
-    if (Mate::x_punto(dir, dir) < 1e-10f) continue;   // línea sin largo
+    const auto& p1 = lineas.p1[i];
+    const auto& p2 = lineas.p2[i];
 
-    // hacia dónde engordar la línea: perpendicular a su dirección
-    std::array<float, 3> lado = Mate::x_cruz(dir, {0.0f, 1.0f, 0.0f});
-    if (Mate::x_punto(lado, lado) < 1e-10f)             // era vertical
-      lado = Mate::x_cruz(dir, {0.0f, 0.0f, 1.0f});
-    lado = Mate::normalizar(lado);
+    // 1. Vector dirección sin normalizar
+    std::array<float, 3> delta = { p2.x - p1.x, p2.y - p1.y, p2.z - p1.z };
 
-    const float x = lado[0] * medio, y = lado[1] * medio, z = lado[2] * medio;
-    const unsigned int base = static_cast<unsigned int>(g.vertices.size() / 3);
+    // Evitar líneas de longitud cero (longitud^2 == 0)
+    if (Mate::x_punto(delta, delta) == 0.0f) continue;
 
-    g.vertices.insert(g.vertices.end(), {
-      l.p1.x + x, l.p1.y + y, l.p1.z + z,
-      l.p1.x - x, l.p1.y - y, l.p1.z - z,
-      l.p2.x - x, l.p2.y - y, l.p2.z - z,
-      l.p2.x + x, l.p2.y + y, l.p2.z + z });
+    std::array<float, 3> dir = Mate::normalizar(delta);
 
-    g.indices.insert(g.indices.end(), { base, base + 1, base + 2,
-                                        base, base + 2, base + 3 });
+    // 2. Vector de referencia (cambia si la línea es vertical)
+    std::array<float, 3> ref = (std::abs(dir[1]) > 0.999f)
+      ? std::array<float, 3>{ 0.0f, 0.0f, 1.0f }
+      : std::array<float, 3>{ 0.0f, 1.0f, 0.0f };
+
+    // 3. Vector perpendicular normalizado y escalado al medio grosor
+    std::array<float, 3> perp = Mate::normalizar(Mate::x_cruz(dir, ref));
+    float medio = contornos.grosor[i] * 0.5f;
+
+    float nx = perp[0] * medio;
+    float ny = perp[1] * medio;
+    float nz = perp[2] * medio;
+
+    // 4. Índice base seguro
+    std::uint32_t base = static_cast<std::uint32_t>(g.vertices.size() / 3);
+
+    // Vértice 0: p1 - perp
+    g.vertices.push_back(p1.x - nx);
+    g.vertices.push_back(p1.y - ny);
+    g.vertices.push_back(p1.z - nz);
+
+    // Vértice 1: p2 - perp
+    g.vertices.push_back(p2.x - nx);
+    g.vertices.push_back(p2.y - ny);
+    g.vertices.push_back(p2.z - nz);
+
+    // Vértice 2: p1 + perp
+    g.vertices.push_back(p1.x + nx);
+    g.vertices.push_back(p1.y + ny);
+    g.vertices.push_back(p1.z + nz);
+
+    // Vértice 3: p2 + perp
+    g.vertices.push_back(p2.x + nx);
+    g.vertices.push_back(p2.y + ny);
+    g.vertices.push_back(p2.z + nz);
+
+    // Índices (2 triángulos)
+    g.indices.push_back(base + 0);
+    g.indices.push_back(base + 1);
+    g.indices.push_back(base + 2);
+
+    g.indices.push_back(base + 2);
+    g.indices.push_back(base + 1);
+    g.indices.push_back(base + 3);
   }
-  return g;
-}
 
-std::size_t Boceto::agregar(const Linea& linea)
-{
-  m_lineas.push_back(linea);
-  return m_lineas.size() - 1;
+  return g;
 }
