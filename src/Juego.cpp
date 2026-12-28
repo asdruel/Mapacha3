@@ -303,49 +303,6 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   const auto d   = Mate::x_m_v(rot, { nx * k * w / h, ny * k, -1.0f, 0.0f });   // dirección del rayo
   const Mate::Trio o = m_camara.obt_pos();
 
-  //----------------------------------------------------
-
-  const bool clic = glfwGetMouseButton(m_ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-  if (clic && !m_clic_antes)
-  {
-    int fw = 0, fh = 0;
-    glfwGetFramebufferSize(m_ventana, &fw, &fh);
-
-    if (fw > 0 && fh > 0 && w > 0 && h > 0)
-    {
-      const auto vp = Mate::x_m_m(m_camara.obt_proyeccion(static_cast<float>(fw) / fh),
-                                  m_camara.obt_vista());
-                                  
-      const auto r = m_selector.seleccionar(m_escena, m_gestor, vp,
-                        static_cast<int>(raton_x * fw / w), static_cast<int>(raton_y * fh / h),
-                        fw, fh, m_nodo_grid);
-
-      const Nodo n = Nodo{r[0]};
-      
-      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor 
-                                << " - " << m_escena.obt_nodo(m_boceto.numero).valor <<" - "
-                                << m_boceto.obt_nombre(m_boceto.localizar(r[1]))
-                                << " - "
-                                << m_boceto.localizar(r[1]).indice
-                                << '\n' ;
-      m_seleccionado = n;
-      triangulos = r[1];
-    }
-  }
-  m_clic_antes = clic;
-
-  if (glfwGetKey(m_ventana, GLFW_KEY_DELETE) == GLFW_PRESS && m_seleccionado.valido())
-  {
-    //m_escena.desconectar(m_seleccionado);
-    m_boceto.desconectar(m_boceto.localizar(triangulos));
-
-    const Geometria g2 = m_boceto.generar();
-    m_gestor.actualizar_malla(malla,g2.vertices, g2.indices);
-
-    m_seleccionado = Nodo{};   // ya no hay nada seleccionado
-  }
-  //----------------------------------------------------
-
   // Dónde toca el suelo
   double raton_x_3d = 0.0, raton_y_3d = 0.0, raton_z_3d = 0.0;
   bool hay_punto = false;
@@ -373,6 +330,60 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   const std::string cadena_nueva_cursor = "X: " + std::to_string(static_cast<int>(raton_x)) +
                                           " - Y: " + std::to_string(static_cast<int>(raton_y)) +
                                           "\n" + b3d;
+
+  //----------------------------------------------------
+
+  const bool clic = glfwGetMouseButton(m_ventana, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+  if (clic && !m_clic_antes)
+  {
+    int fw = 0, fh = 0;
+    glfwGetFramebufferSize(m_ventana, &fw, &fh);
+
+    if (fw > 0 && fh > 0 && w > 0 && h > 0)
+    {
+      const auto vp = Mate::x_m_m(m_camara.obt_proyeccion(static_cast<float>(fw) / fh),
+                                  m_camara.obt_vista());
+                                  
+      const auto r = m_selector.seleccionar(m_escena, m_gestor, vp,
+                        static_cast<int>(raton_x * fw / w), static_cast<int>(raton_y * fh / h),
+                        fw, fh, m_nodo_grid);
+
+      const Nodo n = Nodo{r[0]};
+
+      m_figura = { Boceto_figura::VACIO, 0 };
+      if (n.valido() && n.valor == m_escena.obt_nodo(m_boceto.numero).valor)
+        m_figura = m_boceto.localizar(r[1]);   // vértice -> línea -> su primer triángulo
+
+      if (n.valido())
+      {
+        std::cout << "Nodo " << n.valor << " - Vertice " << r[1]
+                  << " - " << m_boceto.obt_nombre(m_figura);
+        if (m_figura.forma != Boceto_figura::VACIO) std::cout << " " << m_figura.indice;
+        std::cout << '\n';
+      }
+      m_seleccionado = n;
+    }
+  }
+  m_clic_antes = clic;
+
+  if (glfwGetKey(m_ventana, GLFW_KEY_DELETE) == GLFW_PRESS && m_seleccionado.valido())
+  {
+    if(m_figura.forma == Boceto_figura::VACIO)
+    {
+      m_escena.desconectar(m_seleccionado);
+    }
+    else
+    {
+      m_boceto.desconectar(m_figura);
+
+      const Geometria g2 = m_boceto.generar();
+      m_gestor.actualizar_malla(malla, g2.vertices, g2.indices);
+    }
+
+    m_seleccionado = Nodo{};
+    m_figura = { Boceto_figura::VACIO, 0 };
+  }
+  //----------------------------------------------------
                                           
   if (cadena_nueva_cursor != m_cadena_ultima_cursor)
   {
@@ -405,12 +416,6 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   for (Reproductor& r : m_reproductores)
     r.actualizar(dt, m_escena, m_gestor);
 
-  if (glfwGetKey(m_ventana, GLFW_KEY_N) == GLFW_PRESS)
-  {
-    m_escena.desconectar(m_escena.obt_raiz(m_nucleo));
-    //m_escena.desconectar(m_escena.obt_raiz(m_escena.obt_nodo(brazo)));
-    //m_escena.desconectar(link);
-  }
 
 }
 
