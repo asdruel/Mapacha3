@@ -258,19 +258,21 @@ void Juego::iniciar()
   //LINEAS
 
   // y = 0.01 para que no se mezclen con la cuadrícula
-  m_boceto.agregar({0, 0, 0}, {5, 0, 0});
-  m_boceto.agregar({0, 0, 2}, {5, 0, 7});
-  m_boceto.agregar({-2, 0, 2}, {-7, 0, 7});
-  m_boceto.agregar({8, 0, 0}, {8, 0, 5});
-  m_boceto.agregar({7, 0, 0}, {7, 5,  0});
+  m_boceto.agregar_linea({0, 0, 0}, {5, 0, 0});
+  m_boceto.agregar_linea({0, 0, 2}, {5, 0, 7});
+  m_boceto.agregar_linea({-2, 0, 2}, {-7, 0, 7});
+  m_boceto.agregar_linea({8, 0, 0}, {8, 0, 5});
+  m_boceto.agregar_linea({7, 0, 0}, {7, 5,  0});
 
   const Geometria g = m_boceto.generar();
-  const Malla malla = gestor.crear_malla(g.vertices, g.indices, g.formulario);
+  malla = gestor.crear_malla(g.vertices, g.indices, g.formulario);
 
   Datos_material datos_boceto;
   datos_boceto.def_sin_luz(true);
   Modelo dibujo = escena.crear_modelo(malla, Nodo{}, gestor.crear_material(datos_boceto));
   escena.tinturar(dibujo, {1.0f, 0.0f, 0.0f, 1.0f});
+
+  m_boceto.numero = dibujo;
 
   // primer click
   int fw = 0, fh = 0;
@@ -320,7 +322,12 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
 
       const Nodo n = Nodo{r[0]};
       
-      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor /*<< " - " << m_boceto.localizar(r[1]).indice */<< '\n' ;
+      if (n.valido()) std::cout << "Seleccionado el nodo " << n.valor 
+                                << " - " << m_escena.obt_nodo(m_boceto.numero).valor <<" - "
+                                << m_boceto.obt_nombre(m_boceto.localizar(r[1]))
+                                << " - "
+                                << m_boceto.localizar(r[1]).indice
+                                << '\n' ;
       m_seleccionado = n;
       triangulos = r[1];
     }
@@ -330,7 +337,11 @@ void Juego::actualizar(float dt, int alto, bool tamano_cambio)
   if (glfwGetKey(m_ventana, GLFW_KEY_DELETE) == GLFW_PRESS && m_seleccionado.valido())
   {
     //m_escena.desconectar(m_seleccionado);
-    //m_boceto.desconectar(m_boceto.localizar(triangulos));
+    m_boceto.desconectar(m_boceto.localizar(triangulos));
+
+    const Geometria g2 = m_boceto.generar();
+    m_gestor.actualizar_malla(malla,g2.vertices, g2.indices);
+
     m_seleccionado = Nodo{};   // ya no hay nada seleccionado
   }
   //----------------------------------------------------

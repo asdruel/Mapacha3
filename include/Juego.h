@@ -61,6 +61,7 @@ class Juego
     Texto_hud m_texto_cursor;
     Malla     m_malla_fps;
     Malla     m_malla_cursor;
+    Malla malla;
     std::string m_cadena_ultima_fps;
     std::string m_cadena_ultima_cursor;
 

@@ -2,12 +2,41 @@
 #include <array>
 #include <cmath>
 
-void Boceto::agregar(Mate::Trio p1, Mate::Trio p2)
+void Boceto::agregar_linea(Mate::Trio p1, Mate::Trio p2)
 {
-  contornos.agregar({},0.1f);
-  lineas.agregar(p1,p2);
+  m_orden.push_back({ Boceto_figura::LINEA, static_cast<std::uint32_t>(lineas.p1.size()) });
+  contornos.agregar({}, 0.1f);
+  lineas.agregar(p1, p2);
 }
 
+Figura Boceto::localizar(std::uint32_t triangulo) const
+{
+  std::uint32_t acumulado = 0;
+
+  for (size_t i=0; i < m_orden.size(); i++)
+  {
+    switch (m_orden[i].forma)
+    {
+      case Boceto_figura::LINEA: 
+        if(contornos.vivo[lineas.contorno[i]] == 0) continue;
+        acumulado += 2; break;
+
+      default: break;   // aquí sumarás las otras figuras
+    }
+
+    if (triangulo < acumulado) return m_orden[i];
+  }
+
+  return { Boceto_figura::VACIO, 0 };
+}
+
+void Boceto::desconectar(Figura figura)
+{
+  if(figura.forma == Boceto_figura::LINEA)
+  {
+    contornos.vivo[figura.indice]=0;
+  }
+}
 
 Geometria Boceto::generar() const
 {
@@ -16,6 +45,8 @@ Geometria Boceto::generar() const
 
   for (size_t i = 0; i < lineas.p1.size(); i++)
   {
+    if(contornos.vivo[lineas.contorno[i]] == 0) continue;
+
     const auto& p1 = lineas.p1[i];
     const auto& p2 = lineas.p2[i];
 
